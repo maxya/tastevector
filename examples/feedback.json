@@ -1,0 +1,285 @@
+{
+  "version": 1,
+  "scope": "technical-writing",
+  "rubric_id": "writing-v1",
+  "features": [
+    "concise",
+    "structured",
+    "evidence",
+    "complexity"
+  ],
+  "candidates": [
+    {
+      "id": "t0-a",
+      "task_id": "t0",
+      "features": [
+        1,
+        0.8,
+        0.8,
+        0
+      ]
+    },
+    {
+      "id": "t0-b",
+      "task_id": "t0",
+      "features": [
+        0,
+        0.2,
+        0.2,
+        1
+      ]
+    },
+    {
+      "id": "t0-c",
+      "task_id": "t0",
+      "features": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "t1-a",
+      "task_id": "t1",
+      "features": [
+        1,
+        0.8,
+        0.8,
+        0
+      ]
+    },
+    {
+      "id": "t1-b",
+      "task_id": "t1",
+      "features": [
+        0,
+        0.2,
+        0.2,
+        1
+      ]
+    },
+    {
+      "id": "t1-c",
+      "task_id": "t1",
+      "features": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "t2-a",
+      "task_id": "t2",
+      "features": [
+        1,
+        0.8,
+        0.8,
+        0
+      ]
+    },
+    {
+      "id": "t2-b",
+      "task_id": "t2",
+      "features": [
+        0,
+        0.2,
+        0.2,
+        1
+      ]
+    },
+    {
+      "id": "t2-c",
+      "task_id": "t2",
+      "features": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "t3-a",
+      "task_id": "t3",
+      "features": [
+        1,
+        0.8,
+        0.8,
+        0
+      ]
+    },
+    {
+      "id": "t3-b",
+      "task_id": "t3",
+      "features": [
+        0,
+        0.2,
+        0.2,
+        1
+      ]
+    },
+    {
+      "id": "t3-c",
+      "task_id": "t3",
+      "features": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "t4-a",
+      "task_id": "t4",
+      "features": [
+        1,
+        0.8,
+        0.8,
+        0
+      ]
+    },
+    {
+      "id": "t4-b",
+      "task_id": "t4",
+      "features": [
+        0,
+        0.2,
+        0.2,
+        1
+      ]
+    },
+    {
+      "id": "t4-c",
+      "task_id": "t4",
+      "features": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "t5-a",
+      "task_id": "t5",
+      "features": [
+        1,
+        0.8,
+        0.8,
+        0
+      ]
+    },
+    {
+      "id": "t5-b",
+      "task_id": "t5",
+      "features": [
+        0,
+        0.2,
+        0.2,
+        1
+      ]
+    },
+    {
+      "id": "t5-c",
+      "task_id": "t5",
+      "features": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  ],
+  "votes": [
+    {
+      "a": "t0-a",
+      "b": "t0-b",
+      "choice": "a"
+    },
+    {
+      "a": "t0-a",
+      "b": "t0-c",
+      "choice": "a"
+    },
+    {
+      "a": "t0-c",
+      "b": "t0-b",
+      "choice": "a"
+    },
+    {
+      "a": "t1-a",
+      "b": "t1-b",
+      "choice": "a"
+    },
+    {
+      "a": "t1-a",
+      "b": "t1-c",
+      "choice": "a"
+    },
+    {
+      "a": "t1-c",
+      "b": "t1-b",
+      "choice": "a"
+    },
+    {
+      "a": "t2-a",
+      "b": "t2-b",
+      "choice": "a"
+    },
+    {
+      "a": "t2-a",
+      "b": "t2-c",
+      "choice": "a"
+    },
+    {
+      "a": "t2-c",
+      "b": "t2-b",
+      "choice": "a"
+    },
+    {
+      "a": "t3-a",
+      "b": "t3-b",
+      "choice": "a"
+    },
+    {
+      "a": "t3-a",
+      "b": "t3-c",
+      "choice": "a"
+    },
+    {
+      "a": "t3-c",
+      "b": "t3-b",
+      "choice": "a"
+    },
+    {
+      "a": "t4-a",
+      "b": "t4-b",
+      "choice": "a"
+    },
+    {
+      "a": "t4-a",
+      "b": "t4-c",
+      "choice": "a"
+    },
+    {
+      "a": "t4-c",
+      "b": "t4-b",
+      "choice": "a"
+    },
+    {
+      "a": "t5-a",
+      "b": "t5-b",
+      "choice": "a"
+    },
+    {
+      "a": "t5-a",
+      "b": "t5-c",
+      "choice": "a"
+    },
+    {
+      "a": "t5-c",
+      "b": "t5-b",
+      "choice": "a"
+    }
+  ]
+}

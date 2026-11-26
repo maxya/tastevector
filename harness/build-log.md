@@ -1,0 +1,25 @@
+# Verification log
+
+## Phase 0 — handoff creation (2026-11-25)
+Reference implementation and synthetic fixtures prepared. Actual execution results are appended after checks. No real data, remote provider, security audit, publication or CI runner execution has been performed.
+
+Observed on Linux x86_64, Python 3.13.5: `bash bootstrap.sh` exit 0, 15 unit test methods pass (with additional subcases), two opposing synthetic profiles rank brief vs elaborate first, next pair selected; toy leave-one-task-out 18/18, 18/18 coverage. Synthetic groups intentionally repeat feature patterns; this is only a mechanical smoke test, not generalization or actual user accuracy. See `phase-00-verification.txt`. No model inference, real feedback, network or macOS CI tested. Owner acceptance pending.
+
+## Phase 0.1 — TasteVector rename (2026-11-26)
+
+- Preflight on Linux with Python 3.14.10 passed `make test` (15 tests) and `make demo`. Git was initialized on `main` with no commits and no origin configured.
+- Renamed product, Python package, distribution, console command, imports, documentation and diagrams. No project-specific environment variables existed. Preserved the numeric and JSON behavior, MVP requirement IDs and external research citations. ADR-006 records the owner-approved identity.
+- `git remote get-url origin` and `git remote get-url --push origin` both returned `https://github.com/maxya/tastevector` after setting the local Git config. No contact with the destination was needed.
+- `make test` (15 tests), `make demo`, `bash bootstrap.sh`, `bash -n bootstrap.sh`, and `python3 -m compileall -q .` passed. The synthetic demo output matched the pre-rename baseline byte for byte. A wheel built with local setuptools and installed using `uv pip install --offline --no-index --no-deps` exposed `tastevector`. The installed CLI passed `train`, `rank`, `next`, and `evaluate` from outside the checkout.
+- Checked project paths and file contents, including Python bytecode. Removing inherited bytecode and rerunning the checks cleared the remaining cache hits.
+- Sam independently passed the rename review, including use of a pre-rename synthetic profile, diagram regeneration, unchanged fixtures and citations, and installed CLI verification. No material findings remained.
+- Hosted CI, macOS and release checks remain pending. Next phase is P1 learning hardening.
+
+## P1 — Learning hardening (2026-11-26)
+
+- Added repository Draft 7 schemas for dataset v1 and profiles v1 and v2. The runtime enforces input limits, strict parsing and cross-field constraints. Training writes profile v2 with algorithm metadata and input fingerprints. The CLI still reads profiles produced before P1 for ranking and next-pair selection.
+- `make test` and `bash bootstrap.sh` passed all 27 tests on Linux / Python 3.14.10. `make demo`, `bash -n bootstrap.sh`, and `python3 -m compileall -q .` passed. The offline wheel installed in a temporary virtual environment and passed all four CLI commands. Offline Draft 7 smoke checks passed with the locally available validator.
+- The reference demo output matched the Phase 0 output byte for byte. A pre-P1 v1 profile and a v2 profile fitted on the same synthetic data gave identical rank and next-pair results. The independent gradient and scalar optimum checks passed.
+- The harder four-task synthetic fixture yielded 8/12 correct, 5/12 covered and 2/5 correct among covered comparisons. Tests verify removal of the held-out task’s candidates and votes before fitting. Single-task input now counts decisive comparisons in the denominator even when training is impossible.
+- Sam independently passed P1. In a single local comparison at 2,000 candidates, 10,000 decisive votes and 16 features, the P1 fit returned weights identical to the Phase 0.1 fit. The single-run timings were 10.330 seconds for Phase 0.1 and 10.516 seconds for P1. These checks use synthetic data and establish no real-user benefit or calibration.
+- Hosted CI, macOS, independent privacy review and real-user validation remain pending. P2 is the next approval boundary.

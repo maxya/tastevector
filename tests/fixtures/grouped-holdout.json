@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "scope": "writing",
+  "rubric_id": "rubric-v1",
+  "features": [
+    "brevity",
+    "structure"
+  ],
+  "candidates": [
+    {
+      "id": "t0-0",
+      "task_id": "t0",
+      "features": [
+        1,
+        0.2
+      ]
+    },
+    {
+      "id": "t0-1",
+      "task_id": "t0",
+      "features": [
+        0.6,
+        0.7
+      ]
+    },
+    {
+      "id": "t0-2",
+      "task_id": "t0",
+      "features": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "t1-0",
+      "task_id": "t1",
+      "features": [
+        0.9,
+        0.3
+      ]
+    },
+    {
+      "id": "t1-1",
+      "task_id": "t1",
+      "features": [
+        0.4,
+        0.9
+      ]
+    },
+    {
+      "id": "t1-2",
+      "task_id": "t1",
+      "features": [
+        0.1,
+        0.5
+      ]
+    },
+    {
+      "id": "t2-0",
+      "task_id": "t2",
+      "features": [
+        0.8,
+        1
+      ]
+    },
+    {
+      "id": "t2-1",
+      "task_id": "t2",
+      "features": [
+        0.5,
+        0.1
+      ]
+    },
+    {
+      "id": "t2-2",
+      "task_id": "t2",
+      "features": [
+        0.2,
+        0.6
+      ]
+    },
+    {
+      "id": "t3-0",
+      "task_id": "t3",
+      "features": [
+        0.95,
+        0.8
+      ]
+    },
+    {
+      "id": "t3-1",
+      "task_id": "t3",
+      "features": [
+        0.55,
+        0.4
+      ]
+    },
+    {
+      "id": "t3-2",
+      "task_id": "t3",
+      "features": [
+        0.05,
+        0.9
+      ]
+    }
+  ],
+  "votes": [
+    {
+      "a": "t0-0",
+      "b": "t0-1",
+      "choice": "a"
+    },
+    {
+      "a": "t0-0",
+      "b": "t0-2",
+      "choice": "a"
+    },
+    {
+      "a": "t0-1",
+      "b": "t0-2",
+      "choice": "a"
+    },
+    {
+      "a": "t1-0",
+      "b": "t1-1",
+      "choice": "a"
+    },
+    {
+      "a": "t1-0",
+      "b": "t1-2",
+      "choice": "a"
+    },
+    {
+      "a": "t1-1",
+      "b": "t1-2",
+      "choice": "a"
+    },
+    {
+      "a": "t2-0",
+      "b": "t2-1",
+      "choice": "a"
+    },
+    {
+      "a": "t2-0",
+      "b": "t2-2",
+      "choice": "a"
+    },
+    {
+      "a": "t2-1",
+      "b": "t2-2",
+      "choice": "a"
+    },
+    {
+      "a": "t3-0",
+      "b": "t3-1",
+      "choice": "b"
+    },
+    {
+      "a": "t3-0",
+      "b": "t3-2",
+      "choice": "b"
+    },
+    {
+      "a": "t3-1",
+      "b": "t3-2",
+      "choice": "b"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "scope": "writing",
+  "rubric_id": "rubric-v1",
+  "features": [
+    "brevity"
+  ],
+  "candidates": [
+    {
+      "id": "a",
+      "task_id": "t",
+      "features": [
+        1
+      ]
+    },
+    {
+      "id": "b",
+      "task_id": "t",
+      "features": [
+        0
+      ]
+    }
+  ],
+  "votes": [
+    {
+      "a": "a",
+      "b": "b",
+      "choice": "a"
+    }
+  ]
+}

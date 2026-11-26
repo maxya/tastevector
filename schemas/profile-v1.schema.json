@@ -1,0 +1,85 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "profile-v1",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "scope": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}(?![\\s\\S])",
+      "maxLength": 64
+    },
+    "rubric_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}(?![\\s\\S])",
+      "maxLength": 64
+    },
+    "features": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}(?![\\s\\S])",
+        "maxLength": 64
+      }
+    },
+    "weights": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "type": "number",
+        "minimum": -100,
+        "maximum": 100
+      }
+    },
+    "ranges": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "decisive_votes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "tasks": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2000
+    },
+    "nondecisive_votes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    }
+  },
+  "required": [
+    "version",
+    "scope",
+    "rubric_id",
+    "features",
+    "weights",
+    "ranges",
+    "decisive_votes",
+    "tasks",
+    "nondecisive_votes"
+  ],
+  "additionalProperties": false,
+  "description": "Runtime validation additionally enforces matching scope/rubric/ordered features, vector dimensions, ordered range bounds, finite numbers, task/vote count relationships and a 2 MiB input limit."
+}

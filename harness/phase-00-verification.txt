@@ -1,0 +1,95 @@
+test_bad_feature (test_core.TestCore.test_bad_feature) ... ok
+test_cold_start (test_core.TestCore.test_cold_start) ... ok
+test_cross_task (test_core.TestCore.test_cross_task) ... ok
+test_deterministic (test_core.TestCore.test_deterministic) ... ok
+test_direction (test_core.TestCore.test_direction) ... ok
+test_duplicate (test_core.TestCore.test_duplicate) ... ok
+test_duplicate_json (test_core.TestCore.test_duplicate_json) ... ok
+test_evaluate (test_core.TestCore.test_evaluate) ... ok
+test_low_margin (test_core.TestCore.test_low_margin) ... ok
+test_next (test_core.TestCore.test_next) ... ok
+test_opposite (test_core.TestCore.test_opposite) ... ok
+test_out_of_range (test_core.TestCore.test_out_of_range) ... ok
+test_scope_mismatch (test_core.TestCore.test_scope_mismatch) ... ok
+test_ties_and_skips (test_core.TestCore.test_ties_and_skips) ... ok
+test_unseen (test_core.TestCore.test_unseen) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.185s
+
+OK
+SYNTHETIC preferences; no actual users or local LLM.
+Local profile written. Treat it as private.
+
+Local profile written. Treat it as private.
+
+Different synthetic profile:
+{
+  "task_id": "unseen",
+  "abstain": false,
+  "reason": null,
+  "preferred_id": "brief",
+  "ranking": [
+    {
+      "id": "brief",
+      "score": 1.5595997285644192
+    },
+    {
+      "id": "middle",
+      "score": 0.5705852665479582
+    },
+    {
+      "id": "elaborate",
+      "score": -0.4184291954685029
+    }
+  ],
+  "score_semantics": "relative utility; not calibrated confidence"
+}
+Different synthetic profile:
+{
+  "task_id": "unseen",
+  "abstain": false,
+  "reason": null,
+  "preferred_id": "elaborate",
+  "ranking": [
+    {
+      "id": "elaborate",
+      "score": 0.4184291954685029
+    },
+    {
+      "id": "middle",
+      "score": -0.5705852665479582
+    },
+    {
+      "id": "brief",
+      "score": -1.5595997285644192
+    }
+  ],
+  "score_semantics": "relative utility; not calibrated confidence"
+}
+Next comparison:
+{
+  "pair": {
+    "a": "brief",
+    "b": "middle"
+  },
+  "strategy": "lowest unvoted score margin"
+}
+
+Synthetic grouped evaluation (not product evidence):
+{
+  "method": "leave-one-task-out; ties incorrect; pair-level abstention",
+  "tasks": 6,
+  "decisive_pairs": 18,
+  "correct": 18,
+  "nonabstained": 18,
+  "nonabstained_correct": 18,
+  "accuracy": 1.0,
+  "coverage": 1.0,
+  "selective_accuracy": 1.0,
+  "random_expected_accuracy": 0.5
+}
+
+Synthetic demo passed.
+
+Bootstrap checks complete. Read RESUME.md and PROMPTS.md before coding.
