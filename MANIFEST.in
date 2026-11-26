@@ -59,9 +59,13 @@ include tests/test_portability.py
 include validation/release/quickstart.md
 include validation/release/release-candidate.md
 include validation/release/verify_macos.py
+include validation/pilot/README.md
+include validation/pilot/PRIVACY.md
+include validation/pilot/PARTICIPANT.md
 include validation/pilot/materials.json
+include validation/pilot/run.py
+include tests/test_validation_kit.py
 include validation/method/README.md
 include validation/method/RESULTS.md
 include validation/method/benchmark.py
 include tests/test_validation_method.py
-include validation/pilot/PRIVACY.md
