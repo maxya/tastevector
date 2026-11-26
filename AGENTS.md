@@ -2,7 +2,7 @@
 
 Canonical project identity is TasteVector. The repository is https://github.com/maxya/tastevector, the repository directory and Python package are `tastevector`, and the CLI executable is `tastevector`. Apply this identity to all future work.
 
-Read `RESUME.md`, `GOALS.md`, `PLANS.md`, `docs/MVP.md`, `docs/ARCHITECTURE.md`, `docs/SECURITY.md`, `docs/EVALUATION.md`, `docs/RESEARCH.md`, and `docs/DECISIONS.md` before implementation. `PLANS.md` is the source of truth for phase gates; `RESUME.md` records observed state. `PROMPTS.md` contains reusable orchestration prompts.
+Read `RESUME.md`, `GOALS.md`, `PLANS.md`, `docs/MVP.md`, `docs/ARCHITECTURE.md`, `docs/SECURITY.md`, `docs/EVALUATION.md`, `docs/RESEARCH.md`, and `docs/DECISIONS.md` before implementation. `PLANS.md` is the source of truth for phase gates; `RESUME.md` records observed state.
 
 - Start with a read-only preflight: inspect the tree and Git status if initialized; run `make test` and `make demo`; inspect observed output. Distinguish current proof of concept from planned functionality.
 - Use small, testable changes. Prefer stdlib and minimal dependencies. No framework, web UI, remote service, multi-agent runtime, database service, or new language without an approved need. Keep public contracts versioned and stable.

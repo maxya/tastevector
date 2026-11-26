@@ -2,17 +2,13 @@
 include .github/workflows/ci.yml
 include .gitignore
 include AGENTS.md
-include BOOTSTRAP.md
 include GOALS.md
 include LICENSE
-include LICENSE-NOTES.md
 include MANIFEST.in
 include Makefile
 include PLANS.md
-include PROMPTS.md
 include README.md
 include RESUME.md
-include bootstrap.sh
 include docs/ARCHITECTURE.md
 include docs/CROSSOVER.md
 include docs/DECISIONS.md

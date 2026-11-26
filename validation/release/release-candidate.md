@@ -30,9 +30,11 @@ For an offline installation from a reviewed wheel, use `python -m pip install --
 
 ## Decisions and release checklist
 
+On 2026-11-26, the canonical GitHub repository was listed and the exact TasteVector project name returned HTTP 404 on PyPI. Those observations were limited to that date. Name clearance still requires the review below.
+
 - [x] Adopt the owner-approved [MIT License](../../LICENSE) and declare it in package metadata.
-- [ ] Review provenance and third-party notices for code, documentation, samples and redistributed components in the final candidate. [License notes](../../LICENSE-NOTES.md)
-- [ ] Decide intended distribution jurisdictions and goods or services. Check identical and confusingly similar names in applicable trademark and business registries, relevant software packages and repositories, and common-law uses. Record the date, databases, queries and results. A package lookup recorded in 2026 is historical and is insufficient for clearance. Assign responsibility for resolving confusing matches and obtain owner clearance before release. [Name decision history](../../LICENSE-NOTES.md)
+- [ ] Review provenance and third-party notices for code, documentation, samples and redistributed components in the final candidate.
+- [ ] Decide intended distribution jurisdictions and goods or services. Check identical and confusingly similar names in applicable trademark and business registries, relevant software packages and repositories, and common-law uses. Record the date, databases, queries and results. Assign responsibility for resolving confusing matches and obtain owner clearance before release.
 - [ ] Approve the participant privacy notice, retention and withdrawal procedures. Obtain opt-in before collection, then assess agreement against independently collected human rubric ratings.
 - [ ] Review five or more consented participant outcomes, actual matched baselines, and crossover evidence against the predeclared goals. Document a release, revision, or stop decision. [Pilot targets](../../GOALS.md)
 - [ ] Run the standalone macOS verifier on actual hardware and observe the authorized hosted matrix at the release commit. Record OS, architecture, Python, toolchain, elapsed time and result.

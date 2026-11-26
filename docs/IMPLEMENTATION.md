@@ -111,4 +111,4 @@ The TasteVector identity is owner-approved. The owner selected the [MIT License]
 
 ## Codex workflow reference
 
-[OpenAI: Iterating Development Workflows with Codex (Aug 3, 2026)](https://developers.openai.com/cookbook/examples/codex/iterating-development-workflows-with-codex) describes durable AGENTS.md, GOALS.md, PLANS.md, PROMPTS.md and phase-specific evidence. This repo follows an adapted lightweight version. `BOOTSTRAP.md` contains the initial prompt.
+[OpenAI: Iterating Development Workflows with Codex (Aug 3, 2026)](https://developers.openai.com/cookbook/examples/codex/iterating-development-workflows-with-codex) describes durable project instructions and phase-specific evidence. This repository uses [AGENTS.md](../AGENTS.md) for project instructions, [GOALS.md](../GOALS.md) for outcomes, and [PLANS.md](../PLANS.md) for phase gates.

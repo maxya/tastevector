@@ -23,7 +23,7 @@ METADATA = {"PKG-INFO", "setup.cfg", "tastevector.egg-info/PKG-INFO",
 WHEEL_METADATA = {"METADATA", "WHEEL", "entry_points.txt", "top_level.txt", "RECORD",
                   WHEEL_LICENSE_FILE}
 BUILD_EPOCH = 946684800
-EXECUTABLE_SOURCES = {"bootstrap.sh", "validation/release/verify_macos.py"}
+EXECUTABLE_SOURCES = {"validation/release/verify_macos.py"}
 
 
 def require(condition, message):
