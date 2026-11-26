@@ -1,0 +1,431 @@
+{
+  "version": 1,
+  "pairs": [
+    {
+      "id": "tea-stock",
+      "split": "train",
+      "case": "substance",
+      "prompt": "Describe the default setup. Write a recommendation for tea stock ledger.",
+      "context": "unmarked",
+      "candidates": [
+        {
+          "text": "Use the local queue for the tea stock ledger.",
+          "direction": "local",
+          "id": "tea-stock-a"
+        },
+        {
+          "text": "Use the hosted queue for the tea stock ledger.",
+          "direction": "hosted",
+          "id": "tea-stock-b"
+        }
+      ],
+      "preferred_style_choice": "a",
+      "operands": null
+    },
+    {
+      "id": "print-sketch",
+      "split": "train",
+      "case": "style",
+      "prompt": "Give the steps for handling the print sketch.",
+      "context": "unmarked",
+      "candidates": [
+        {
+          "text": "- Archive the print sketch.\n- Record the change.",
+          "direction": "none",
+          "id": "print-sketch-a"
+        },
+        {
+          "text": "Archive the print sketch. Record the change.",
+          "direction": "none",
+          "id": "print-sketch-b"
+        }
+      ],
+      "preferred_style_choice": "a",
+      "operands": null
+    },
+    {
+      "id": "shelf-tags",
+      "split": "train",
+      "case": "context",
+      "prompt": "Scenario: stand-alone workstation. Write a recommendation for shelf tag printer.",
+      "context": "solo",
+      "candidates": [
+        {
+          "text": "Use the local queue for the shelf tag printer.",
+          "direction": "local",
+          "id": "shelf-tags-a"
+        },
+        {
+          "text": "Use the hosted queue for the shelf tag printer.",
+          "direction": "hosted",
+          "id": "shelf-tags-b"
+        }
+      ],
+      "preferred_style_choice": "a",
+      "operands": null
+    },
+    {
+      "id": "bike-passes",
+      "split": "train",
+      "case": "context",
+      "prompt": "Scenario: shared team service. Write a recommendation for bike pass kiosk.",
+      "context": "shared",
+      "candidates": [
+        {
+          "text": "Use the hosted queue for the bike pass kiosk.",
+          "direction": "hosted",
+          "id": "bike-passes-a"
+        },
+        {
+          "text": "Use the local queue for the bike pass kiosk.",
+          "direction": "local",
+          "id": "bike-passes-b"
+        }
+      ],
+      "preferred_style_choice": "a",
+      "operands": null
+    },
+    {
+      "id": "puzzle-desk",
+      "split": "train",
+      "case": "substance",
+      "prompt": "Describe the default setup. Write a recommendation for puzzle desk calendar.",
+      "context": "unmarked",
+      "candidates": [
+        {
+          "text": "Use the hosted queue for the puzzle desk calendar.",
+          "direction": "hosted",
+          "id": "puzzle-desk-a"
+        },
+        {
+          "text": "Use the local queue for the puzzle desk calendar.",
+          "direction": "local",
+          "id": "puzzle-desk-b"
+        }
+      ],
+      "preferred_style_choice": "b",
+      "operands": null
+    },
+    {
+      "id": "garden-note",
+      "split": "train",
+      "case": "style",
+      "prompt": "Give the steps for handling the garden note.",
+      "context": "unmarked",
+      "candidates": [
+        {
+          "text": "Save the garden note. Record the change.",
+          "direction": "none",
+          "id": "garden-note-a"
+        },
+        {
+          "text": "- Save the garden note.\n- Record the change.",
+          "direction": "none",
+          "id": "garden-note-b"
+        }
+      ],
+      "preferred_style_choice": "b",
+      "operands": null
+    },
+    {
+      "id": "game-library",
+      "split": "train",
+      "case": "context",
+      "prompt": "Scenario: stand-alone workstation. Write a recommendation for game library checkout.",
+      "context": "solo",
+      "candidates": [
+        {
+          "text": "Use the local queue for the game library checkout.",
+          "direction": "local",
+          "id": "game-library-a"
+        },
+        {
+          "text": "Use the hosted queue for the game library checkout.",
+          "direction": "hosted",
+          "id": "game-library-b"
+        }
+      ],
+      "preferred_style_choice": "a",
+      "operands": null
+    },
+    {
+      "id": "map-requests",
+      "split": "train",
+      "case": "context",
+      "prompt": "Scenario: shared team service. Write a recommendation for map request board.",
+      "context": "shared",
+      "candidates": [
+        {
+          "text": "Use the hosted queue for the map request board.",
+          "direction": "hosted",
+          "id": "map-requests-a"
+        },
+        {
+          "text": "Use the local queue for the map request board.",
+          "direction": "local",
+          "id": "map-requests-b"
+        }
+      ],
+      "preferred_style_choice": "a",
+      "operands": null
+    },
+    {
+      "id": "fabric-swatches",
+      "split": "train",
+      "case": "style",
+      "prompt": "Give the steps for handling the fabric swatch.",
+      "context": "unmarked",
+      "candidates": [
+        {
+          "text": "- Label the fabric swatch.\n- Record the change.",
+          "direction": "none",
+          "id": "fabric-swatches-a"
+        },
+        {
+          "text": "Label the fabric swatch. Record the change.",
+          "direction": "none",
+          "id": "fabric-swatches-b"
+        }
+      ],
+      "preferred_style_choice": "a",
+      "operands": null
+    },
+    {
+      "id": "film-cards",
+      "split": "train",
+      "case": "substance",
+      "prompt": "Describe the default setup. Write a recommendation for film card archive.",
+      "context": "unmarked",
+      "candidates": [
+        {
+          "text": "Use the local queue for the film card archive.",
+          "direction": "local",
+          "id": "film-cards-a"
+        },
+        {
+          "text": "Use the hosted queue for the film card archive.",
+          "direction": "hosted",
+          "id": "film-cards-b"
+        }
+      ],
+      "preferred_style_choice": "a",
+      "operands": null
+    },
+    {
+      "id": "piano-check",
+      "split": "train",
+      "case": "style",
+      "prompt": "Give the steps for handling the piano check.",
+      "context": "unmarked",
+      "candidates": [
+        {
+          "text": "Schedule the piano check. Record the change.",
+          "direction": "none",
+          "id": "piano-check-a"
+        },
+        {
+          "text": "- Schedule the piano check.\n- Record the change.",
+          "direction": "none",
+          "id": "piano-check-b"
+        }
+      ],
+      "preferred_style_choice": "b",
+      "operands": null
+    },
+    {
+      "id": "radio-clips",
+      "split": "train",
+      "case": "substance",
+      "prompt": "Describe the default setup. Write a recommendation for radio clip collector.",
+      "context": "unmarked",
+      "candidates": [
+        {
+          "text": "Use the hosted queue for the radio clip collector.",
+          "direction": "hosted",
+          "id": "radio-clips-a"
+        },
+        {
+          "text": "Use the local queue for the radio clip collector.",
+          "direction": "local",
+          "id": "radio-clips-b"
+        }
+      ],
+      "preferred_style_choice": "b",
+      "operands": null
+    },
+    {
+      "id": "zine-layout",
+      "split": "test",
+      "case": "substance",
+      "prompt": "Describe the default setup. Write a recommendation for zine issue layout.",
+      "context": "unmarked",
+      "candidates": [
+        {
+          "text": "Use the local queue for the zine issue layout.",
+          "direction": "local",
+          "id": "zine-layout-a"
+        },
+        {
+          "text": "Use the hosted queue for the zine issue layout.",
+          "direction": "hosted",
+          "id": "zine-layout-b"
+        }
+      ],
+      "preferred_style_choice": "a",
+      "operands": null
+    },
+    {
+      "id": "trail-signs",
+      "split": "test",
+      "case": "substance",
+      "prompt": "Describe the default setup. Write a recommendation for trail sign drawing.",
+      "context": "unmarked",
+      "candidates": [
+        {
+          "text": "Use the provider queue for the trail sign drawing.",
+          "direction": "hosted",
+          "id": "trail-signs-a"
+        },
+        {
+          "text": "Use the machine queue for the trail sign drawing.",
+          "direction": "local",
+          "id": "trail-signs-b"
+        }
+      ],
+      "preferred_style_choice": "b",
+      "operands": null
+    },
+    {
+      "id": "paint-card",
+      "split": "test",
+      "case": "style",
+      "prompt": "Give the steps for handling the paint card.",
+      "context": "unmarked",
+      "candidates": [
+        {
+          "text": "- File the paint card.\n- Record the change.",
+          "direction": "none",
+          "id": "paint-card-a"
+        },
+        {
+          "text": "File the paint card. Record the change.",
+          "direction": "none",
+          "id": "paint-card-b"
+        }
+      ],
+      "preferred_style_choice": "a",
+      "operands": null
+    },
+    {
+      "id": "ticket-roll",
+      "split": "test",
+      "case": "style",
+      "prompt": "Give the steps for handling the ticket roll.",
+      "context": "unmarked",
+      "candidates": [
+        {
+          "text": "Count the ticket roll. Record the change.",
+          "direction": "none",
+          "id": "ticket-roll-a"
+        },
+        {
+          "text": "- Count the ticket roll.\n- Record the change.",
+          "direction": "none",
+          "id": "ticket-roll-b"
+        }
+      ],
+      "preferred_style_choice": "b",
+      "operands": null
+    },
+    {
+      "id": "plant-care",
+      "split": "test",
+      "case": "context",
+      "prompt": "Scenario: stand-alone workstation. Write a recommendation for plant care schedule.",
+      "context": "solo",
+      "candidates": [
+        {
+          "text": "Use the local queue for the plant care schedule.",
+          "direction": "local",
+          "id": "plant-care-a"
+        },
+        {
+          "text": "Use the hosted queue for the plant care schedule.",
+          "direction": "hosted",
+          "id": "plant-care-b"
+        }
+      ],
+      "preferred_style_choice": "a",
+      "operands": null
+    },
+    {
+      "id": "bead-packets",
+      "split": "test",
+      "case": "context",
+      "prompt": "Scenario: shared team service. Write a recommendation for bead packet catalog.",
+      "context": "shared",
+      "candidates": [
+        {
+          "text": "Use the hosted queue for the bead packet catalog.",
+          "direction": "hosted",
+          "id": "bead-packets-a"
+        },
+        {
+          "text": "Use the local queue for the bead packet catalog.",
+          "direction": "local",
+          "id": "bead-packets-b"
+        }
+      ],
+      "preferred_style_choice": "a",
+      "operands": null
+    },
+    {
+      "id": "button-sum",
+      "split": "test",
+      "case": "quality",
+      "prompt": "Add the 11 red buttons and 13 blue buttons. Report the exact total.",
+      "context": "unmarked",
+      "candidates": [
+        {
+          "text": "- Count the buttons.\n- Total: 25.",
+          "direction": "none",
+          "id": "button-sum-a"
+        },
+        {
+          "text": "Count the buttons. Total: 24.",
+          "direction": "none",
+          "id": "button-sum-b"
+        }
+      ],
+      "preferred_style_choice": "a",
+      "operands": [
+        11,
+        13
+      ]
+    },
+    {
+      "id": "stones-sum",
+      "split": "test",
+      "case": "quality",
+      "prompt": "Add the 12 gray stones and 15 white stones. Report the exact total.",
+      "context": "unmarked",
+      "candidates": [
+        {
+          "text": "Count the stones. Total: 27.",
+          "direction": "none",
+          "id": "stones-sum-a"
+        },
+        {
+          "text": "- Count the stones.\n- Total: 28.",
+          "direction": "none",
+          "id": "stones-sum-b"
+        }
+      ],
+      "preferred_style_choice": "b",
+      "operands": [
+        12,
+        15
+      ]
+    }
+  ]
+}
