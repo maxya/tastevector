@@ -18,7 +18,9 @@ The supplied source through P1 is tracked in `3304d72`. Its 27 tests and demo pa
 
 P2 adds an owner-only local store with candidate snapshot binding, explicit terminal comparisons, consent and randomized presentation, inspection, correction, deletion, deterministic rebuild, managed ranking and explicit export. Portable exports, original inputs and backups require owner-managed deletion.
 
-Sam passed P2 after verifying checkout-root rejection and an export/load roundtrip near the dataset limit. All 47 tests and the demo passed. Next local phase is P3 deterministic writing extraction.
+Sam passed P2 after verifying checkout-root rejection and an export/load roundtrip near the dataset limit. All 47 tests and the demo passed. P2 commit `7753bfb`.
+
+P3 adds local technical-writing extraction, a frozen anchored rubric, blank snapshot-bound ratings templates and an agreement report with missing-rating denominators. Sam passed the local engineering gate including a PTY workflow and byte-identical extractions. Integration passed 58 tests and the synthetic demo. No human agreement has been measured. Next independent work is the P4 pilot tooling and protocol.
 
 ## Continuation
 

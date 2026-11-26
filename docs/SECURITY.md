@@ -6,9 +6,9 @@ Candidate artifacts (may contain proprietary code or personal messages), votes, 
 | Risk | Control | Status |
 |---|---|---|
 | Unwanted inference or profiling | Explicit comparisons only; no surveillance, no sensitive trait inference, separate scopes | Design / reference |
-| Private text sent to hosted LLM | Local extractor only, verify endpoint/host and disable cloud fallback; reference uses numeric features only | Extractor pending |
+| Private text sent to hosted LLM | Deterministic local extraction; no endpoint, inference service or fallback | P3 writing extractor |
 | Profile/feedback leak from logs/exports | Generic errors, owner-only files, no telemetry, explicit destination and preview; real data outside repo | P2 private directory, exclusive exports and explicit feedback inspection |
-| Poisoned candidate instructions | Extractor sees text as data, no tools or code, strict schema; user vote separate | Extractor pending |
+| Poisoned candidate instructions | Parse bounded writing as data; extractor has no tools, interpreter or model. Keep owner labels separate. | P3 writing extractor |
 | Model or vote poisoning | Explicit owner writes, validate IDs and features, no untrusted bulk labels without provenance; inspect/correct | P2 owner-terminal consent, snapshot binding, inspection and correction |
 | Duplicate / cross-context comparisons | Enforce same task and unique unordered pair; prevent accidental label leakage | Reference tests |
 | Overconfident decisions | Abstain on weak evidence/low margin/out-of-range; no probability claims; quality and safety separate | Reference heuristic, calibration pending |

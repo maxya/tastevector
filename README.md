@@ -11,7 +11,13 @@ make test
 make demo
 ```
 
-Or `python3 -m unittest discover -s tests -v` and `python3 scripts/demo.py`. Python 3.11+, no runtime dependencies. The demo uses invented numeric features and scripted comparisons; opposite synthetic profiles rank the same unseen alternatives differently. It also shows next-pair selection and grouped evaluation. The synthetic benchmark is deliberately simple and is not evidence of real-user accuracy. For interactive feedback collection, use the local teaching commands in [the implementation guide](docs/IMPLEMENTATION.md#p2-local-teaching). The current demo uses precomputed features. Scores/profile data are private; do not run real data through a cloud-connected agent.
+Or `python3 -m unittest discover -s tests -v` and `python3 scripts/demo.py`. Python 3.11+, no runtime dependencies. The demo uses invented numeric features and scripted comparisons; opposite synthetic profiles rank the same unseen alternatives differently. It also shows next-pair selection and grouped evaluation. The synthetic benchmark is deliberately simple and is not evidence of real-user accuracy. For interactive feedback collection, use the local teaching commands in [the implementation guide](docs/IMPLEMENTATION.md#p2-local-teaching). To extract features from the three bundled synthetic proposals, run the following from the checkout with a fresh destination. The extracted dataset can be used with the teaching commands.
+
+```sh
+python3 -m tastevector.cli extract --manifest examples/writing.json --out /tmp/tastevector-synthetic-writing.json
+```
+
+[Writing rubric and independent rating procedure](docs/WRITING-RUBRIC.md). Scores/profile data are private; do not run real data through a cloud-connected agent.
 
 The CLI is available through `python3 -m tastevector.cli --help`, or `tastevector --help` after an optional package install.
 

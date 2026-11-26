@@ -33,3 +33,7 @@ Sam independently checked a clean archive of that commit, built the sdist and wh
 ## P2 — Local teaching
 
 grunt implemented the private store, comparison and lifecycle commands and tests. Sam exercised an actual PTY comparison, confirmed detached export and deletion behavior and initially failed two medium findings. Checkout roots could receive state, and indentation could make a valid dataset export exceed the 2 MiB reader limit. The fixes check the destination itself and use compact bounded exports. Sam reproduced a successful 1,800,103-byte export/load roundtrip, confirmed oversize rejection occurs before creating the file and checked directory fsync after full deletion. Final verdict PASS. Integration ran `make test` (47 passed), `make demo` (passed) and `git diff --check`. Next P3.
+
+## P3 — Writing extraction
+
+Grunt implemented four frozen lexical features, a text manifest, source-matching ingestion, numerical rank portability and content-bound blind rating tools. The supplied illustrative fixture covers two of three proposals and explicitly identifies scores as synthetic. Sam independently tested extraction repeatability, interactive teaching through a PTY, rebuilding, unseen-task abstention, rubric anchors and null denominators. Verdict PASS for local engineering on the final 58-test tree. Integration passed `make test`, `make demo` and `git diff --check`. Also reran P2's 47 tests on Linux Python 3.12.12 and 3.13.17. The human agreement gate stays open. P4 work proceeds only on the independent pilot tooling and protocol.

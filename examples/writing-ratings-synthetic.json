@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "rubric_id": "technical-writing-lexical-v1",
+  "manifest_sha256": "f218b693c17608303c268bc7f26c0e5d0d7a07a045f49c026ed985aa66f85def",
+  "ratings_kind": "synthetic",
+  "ratings": [
+    {
+      "id": "short-plan",
+      "scores": [
+        1.0,
+        0.0,
+        0.2,
+        0.2
+      ]
+    },
+    {
+      "id": "structured-plan",
+      "scores": [
+        0.8,
+        1.0,
+        0.6,
+        0.4
+      ]
+    },
+    {
+      "id": "expanded-plan",
+      "scores": null
+    }
+  ]
+}

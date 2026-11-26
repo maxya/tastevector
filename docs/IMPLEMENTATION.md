@@ -49,8 +49,31 @@ All candidate and feedback mutations atomically clear the managed profile. `rank
 
 Exports are independent owner-managed snapshots. The owner must remove old exports, original manifests, terminal history, filesystem snapshots and backups after correction or deletion. Automatic invalidation covers the profile embedded in the store. Filesystem deletion does not provide secure erasure. Use synthetic fixtures in agent sessions and hosted CI. Run real comparisons in an isolated local terminal after the privacy gate.
 
-## P3 local extraction
-Create `RubricExtractor` interface taking candidate content and public rubric, returning versioned numeric vector. Implement deterministic writing features and anchored rubric first; optional local model server via explicitly approved loopback endpoint with no cloud fallback, no tool access, bounded input and strict JSON. Local model/endpoint must actually be local (network restrictions where possible). Treat candidate text as untrusted data. Pin prompt/model/version/settings and cache locally only. Do not use votes or gold outcomes as input to extractor. Evaluate repeatability and validity. Domain-specific hard quality checks belong to host, not taste score.
+## P3 deterministic writing extraction
+
+`extract` accepts manifest v1 with extractor ID `writing-lexical-v1`, producing dataset v1 with rubric `technical-writing-lexical-v1` and the ordered features `brevity`, `marked_structure`, `numeric_detail`, `sentence_length`. The [writing rubric](WRITING-RUBRIC.md) defines the formulas, anchors, intended use and human agreement procedure. The stdlib `RubricExtractor` protocol supports a single implemented `WritingExtractor`.
+
+```sh
+python3 -m tastevector.cli extract --manifest examples/writing.json --out /absolute/private-parent/features.json
+python3 -m tastevector.cli ingest --store /absolute/private-parent/writing --data /absolute/private-parent/features.json --manifest examples/writing.json
+python3 -m tastevector.cli compare --store /absolute/private-parent/writing --task synthetic-cache-proposal --manifest examples/writing.json --consent
+python3 -m tastevector.cli rebuild --store /absolute/private-parent/writing
+python3 -m tastevector.cli rank --store /absolute/private-parent/writing --data /absolute/private-parent/features.json --manifest examples/writing.json --task synthetic-cache-proposal
+```
+
+Each candidate is measured independently, using its text and frozen rubric. Extraction performs no network, model, tool or cache operations. Empty, numeric-only, oversized or terminal-control text is rejected. The fixed tokenizer requires at least one ASCII word containing a letter. Bounds and limitations are documented with the rubric. The three bundled proposals are invented and support a cold-start workflow demonstration.
+
+Ingestion under the reserved writing rubric requires the original manifest and recomputes its features. It rejects mismatched rubric, extractor, feature order or vectors before creating the store. Ranking accepts portable numeric datasets. When `--manifest` is supplied to `rank`, it verifies source vectors. `next --store` uses registered candidates and rejects extra data or manifest arguments. Original `train`, `rank`, `next` and `evaluate` commands retain their numeric contracts.
+
+Extraction, ratings templates and assessment reports are written exclusively to owner-only files. Output contains a generic success message. Existing destinations are preserved, and dataset-sized output is checked before file creation.
+
+```sh
+python3 -m tastevector.cli rubric-template --manifest examples/writing.json --out /absolute/private-parent/ratings.json
+python3 -m tastevector.cli assess-extractor --manifest examples/writing.json --ratings /absolute/private-parent/ratings.json --out /absolute/private-parent/agreement.json
+python3 -m tastevector.cli assess-extractor --manifest examples/writing.json --ratings examples/writing-ratings-synthetic.json --out /absolute/private-parent/synthetic-agreement.json
+```
+
+The ratings template binds the exact manifest digest and randomizes its candidate order while leaving all scores null. A rater reads the frozen candidate texts and public anchors independently, fills one complete score vector for each rated candidate, and leaves skipped candidates null. The assessor rejects ratings for changed content, unknown IDs, duplicate IDs, unsupported versions and invalid score vectors. It reports candidate and rating denominators, missing ratings, per-feature absolute error and the fraction within 0.1. The report retains the supplied ratings kind and states that authorship and independence are unverified. Bundled ratings are explicitly synthetic. Human agreement and practical feature validity remain external acceptance gates.
 
 ## P4–5
 Freeze pilot plan and consent; use actual comparisons (not simulated labels) for claims. Compare best simple baselines. Implement release/adapter only after useful ranking and privacy gates. Keep runtime small and local. Document unsupported cases, cold start, drift, export privacy and no confidence guarantee. The TasteVector identity is owner-approved. License and publication require owner approval.

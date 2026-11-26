@@ -10,8 +10,9 @@ from pathlib import Path
 import secrets
 import stat
 import tempfile
-import unicodedata
 
+from .content import manifest, plain_text
+from .extractor import validate_source
 from .core import (Invalid, MAX_JSON, canonical_digest, ident, keys,
                    next_pair, rank, require, train, validate_data, validate_profile)
 
@@ -21,33 +22,6 @@ CHOICES = ("a", "b", "tie", "skip")
 
 def timestamp():
     return datetime.now(timezone.utc).isoformat()
-
-
-def plain_text(value, limit, code):
-    require(type(value) is str and len(value) <= limit, code)
-    require(all(ch in "\n\t" or not unicodedata.category(ch).startswith("C")
-                for ch in value), code)
-    return value
-
-
-def manifest(value, data):
-    """Validate external display text without persisting raw content."""
-    keys(value, ("version", "extractor_id", "candidates"), "manifest_keys")
-    require(type(value["version"]) is int and value["version"] == 1,
-            "manifest_version")
-    require(ident(value["extractor_id"]), "extractor_id")
-    require(type(value["candidates"]) is list, "manifest_candidates")
-    candidates = {c["id"]: c for c in data["candidates"]}
-    texts = {}
-    for item in value["candidates"]:
-        keys(item, ("id", "task_id", "text"), "manifest_candidate_keys")
-        require(ident(item["id"]) and item["id"] in candidates and
-                item["id"] not in texts, "manifest_id")
-        require(item["task_id"] == candidates[item["id"]]["task_id"],
-                "manifest_task")
-        texts[item["id"]] = plain_text(item["text"], 20000, "candidate_text")
-    require(set(texts) == set(candidates), "manifest_coverage")
-    return texts
 
 
 def snapshot(candidate, extractor_id, text):
@@ -197,7 +171,7 @@ class Store:
                 os.unlink(temporary)
 
     def ingest(self, data, text_manifest=None):
-        validate_data(data)
+        validate_source(data, text_manifest, require_source=True)
         require(not data["votes"], "ingest_requires_unvoted_candidates")
         texts = manifest(text_manifest, data) if text_manifest is not None else {}
         extractor = text_manifest["extractor_id"] if text_manifest is not None else "provided-v1"

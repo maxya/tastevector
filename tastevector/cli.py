@@ -3,8 +3,9 @@ import argparse
 import json
 import sys
 
-from .core import Invalid, evaluate, load, next_pair, rank, require, train
+from .core import MAX_JSON, Invalid, evaluate, load, next_pair, rank, require, train
 from .lifecycle import Store, write_exclusive
+from .extractor import assess_agreement, extract_manifest, ratings_template, validate_source
 
 
 def parser():
@@ -20,6 +21,7 @@ def parser():
             source.add_argument("--profile")
             source.add_argument("--store")
             command.add_argument("--task", required=True)
+            command.add_argument("--manifest", help="verify source text against numeric features")
     for name in ("ingest", "compare", "inspect", "correct", "forget", "rebuild", "export"):
         command = commands.add_parser(name)
         command.add_argument("--store", required=True,
@@ -50,6 +52,17 @@ def parser():
             command.add_argument("--kind", choices=("profile", "dataset", "feedback"), required=True)
             command.add_argument("--out", required=True)
             command.add_argument("--confirm", action="store_true")
+    for name in ("extract", "assess-extractor", "rubric-template"):
+        command = commands.add_parser(name)
+        command.add_argument("--manifest", required=True)
+        command.add_argument("--out", required=True)
+        if name == "extract":
+            command.add_argument("--scope", default="technical-writing")
+        elif name == "assess-extractor":
+            command.add_argument("--ratings", required=True)
+        else:
+            command.add_argument("--ratings-kind", choices=("synthetic", "human-independent"),
+                                 default="human-independent")
     return root
 
 
@@ -113,6 +126,17 @@ def lifecycle(args):
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
+        if args.cmd in ("extract", "assess-extractor", "rubric-template"):
+            source = load(args.manifest)
+            if args.cmd == "extract":
+                result = extract_manifest(source, args.scope)
+            elif args.cmd == "rubric-template":
+                result = ratings_template(source, args.ratings_kind)
+            else:
+                result = assess_agreement(source, load(args.ratings))
+            write_exclusive(args.out, result, max_bytes=MAX_JSON)
+            print("Local output written. Treat it as private.")
+            return 0
         if args.cmd in ("ingest", "compare", "inspect", "correct", "forget", "rebuild", "export"):
             result = lifecycle(args)
         elif args.cmd == "train":
@@ -122,11 +146,18 @@ def main(argv=None):
         elif args.cmd == "evaluate":
             result = evaluate(load(args.data))
         elif args.store:
+            if args.cmd == "next":
+                require(args.data is None and args.manifest is None,
+                        "next_store_uses_registered_candidates")
             data = load(args.data) if args.data else None
+            if data is not None:
+                validate_source(data, load(args.manifest) if args.manifest else None)
             result = Store(args.store).predict(data, args.task, acquisition=args.cmd == "next")
         else:
             require(args.data is not None, "data_required")
-            result = (rank if args.cmd == "rank" else next_pair)(load(args.profile), load(args.data), args.task)
+            data = load(args.data)
+            validate_source(data, load(args.manifest) if args.manifest else None)
+            result = (rank if args.cmd == "rank" else next_pair)(load(args.profile), data, args.task)
         print(json.dumps(result, indent=2, allow_nan=False))
         return 0
     except (Invalid, OSError, UnicodeError, TypeError, ValueError, OverflowError, RecursionError) as error:

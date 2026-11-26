@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "extractor_id": "writing-lexical-v1",
+  "candidates": [
+    {
+      "id": "short-plan",
+      "task_id": "synthetic-cache-proposal",
+      "text": "Cache successful responses for 30 seconds. Measure latency before widening the cache."
+    },
+    {
+      "id": "structured-plan",
+      "task_id": "synthetic-cache-proposal",
+      "text": "# Local response cache\n- Cache successful responses for 30 seconds.\n- Cap storage at 100 entries.\n- Measure median latency across 20 requests.\n- Remove the cache if stale responses increase."
+    },
+    {
+      "id": "expanded-plan",
+      "task_id": "synthetic-cache-proposal",
+      "text": "Introduce a bounded local cache for successful responses, beginning with a small retention window and a conservative entry limit so the team can assess the behavior while preserving an easy path to remove the change if response freshness declines. Collect latency measurements during the trial and review the results before extending retention or adding additional storage mechanisms."
+    }
+  ]
+}
