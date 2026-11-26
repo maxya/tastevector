@@ -75,8 +75,13 @@ python3 -m tastevector.cli assess-extractor --manifest examples/writing.json --r
 
 The ratings template binds the exact manifest digest and randomizes its candidate order while leaving all scores null. A rater reads the frozen candidate texts and public anchors independently, fills one complete score vector for each rated candidate, and leaves skipped candidates null. The assessor rejects ratings for changed content, unknown IDs, duplicate IDs, unsupported versions and invalid score vectors. It reports candidate and rating denominators, missing ratings, per-feature absolute error and the fraction within 0.1. The report retains the supplied ratings kind and states that authorship and independence are unverified. Bundled ratings are explicitly synthetic. Human agreement and practical feature validity remain external acceptance gates.
 
-## P4–5
-Freeze pilot plan and consent; use actual comparisons (not simulated labels) for claims. Compare best simple baselines. Implement release/adapter only after useful ranking and privacy gates. Keep runtime small and local. Document unsupported cases, cold start, drift, export privacy and no confidence guarantee. The TasteVector identity is owner-approved. License and publication require owner approval.
+## P4 pilot
+
+The [pilot CLI guide](PILOT-CLI.md) describes the frozen task split, replay budgets and baseline prediction files. The [crossover guide](CROSSOVER.md) covers randomized fresh-task assignments and paired analysis. Follow the [evaluation protocol](EVALUATION.md) for consent, separate hard-quality checks, labeling and interpretation. Operator-supplied assertions cannot establish consent, authorship or independence. The project has no participant results.
+
+## P5 release gates
+
+The TasteVector identity is owner-approved. License adoption and publication require separate owner approval. A public release also requires platform checks and pilot evidence.
 
 ## Codex workflow reference
 

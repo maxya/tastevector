@@ -20,7 +20,9 @@ P2 adds an owner-only local store with candidate snapshot binding, explicit term
 
 Sam passed P2 after verifying checkout-root rejection and an export/load roundtrip near the dataset limit. All 47 tests and the demo passed. P2 commit `7753bfb`.
 
-P3 adds local technical-writing extraction, a frozen anchored rubric, blank snapshot-bound ratings templates and an agreement report with missing-rating denominators. Sam passed the local engineering gate including a PTY workflow and byte-identical extractions. Integration passed 58 tests and the synthetic demo. No human agreement has been measured. Next independent work is the P4 pilot tooling and protocol.
+P3 adds local technical-writing extraction, a frozen anchored rubric, blank snapshot-bound ratings templates and an agreement report with missing-rating denominators. Sam passed the local engineering gate including a PTY workflow and byte-identical extractions. Integration passed 58 tests and the synthetic demo. No human agreement has been measured. P3 commit `c5c2b31`.
+
+P4 implements task-partitioned pilot replay, four baseline comparisons including an external prompt-prediction import, task-group bootstrap intervals and a randomized crossover plan/report. Sam passed local engineering with a protocol wording observation. The guide now identifies the batch as a coordinator bundle and specifies one randomized blinded request per pair. All 82 tests and demo passed. No participant or model results were collected. Next independent work is local packaging and release verification.
 
 ## Continuation
 

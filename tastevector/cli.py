@@ -3,6 +3,7 @@ import argparse
 import json
 import sys
 
+from . import crossover, pilot
 from .core import MAX_JSON, Invalid, evaluate, load, next_pair, rank, require, train
 from .lifecycle import Store, write_exclusive
 from .extractor import assess_agreement, extract_manifest, ratings_template, validate_source
@@ -63,6 +64,25 @@ def parser():
         else:
             command.add_argument("--ratings-kind", choices=("synthetic", "human-independent"),
                                  default="human-independent")
+    for name in ("pilot-freeze", "pilot-evaluate", "pilot-prompt-template"):
+        command = commands.add_parser(name)
+        command.add_argument("--data", required=True)
+        command.add_argument("--out", required=True)
+        if name == "pilot-freeze":
+            command.add_argument("--seed", required=True, type=int)
+            command.add_argument("--holdout-tasks", required=True, type=int)
+            command.add_argument("--extractor-id", default="provided-v1")
+            command.add_argument("--manifest")
+            command.add_argument("--participant", required=True)
+            command.add_argument("--evidence-kind", choices=("synthetic", "consented-pilot"), required=True)
+            command.add_argument("--consent", action="store_true")
+            command.add_argument("--preference", help="private versioned preference JSON file")
+        else:
+            command.add_argument("--freeze", required=True)
+            command.add_argument("--manifest", help="include frozen writing in offline prompt context")
+            if name == "pilot-evaluate":
+                command.add_argument("--predictions")
+    crossover.register_commands(commands)
     return root
 
 
@@ -126,6 +146,26 @@ def lifecycle(args):
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
+        if args.cmd in ("crossover-plan", "crossover-report"):
+            print(json.dumps(crossover.run_command(args), indent=2, allow_nan=False))
+            return 0
+        if args.cmd in ("pilot-freeze", "pilot-evaluate", "pilot-prompt-template"):
+            data = load(args.data)
+            if args.cmd == "pilot-freeze":
+                result = pilot.freeze(data, args.seed, args.holdout_tasks, args.extractor_id,
+                                      load(args.manifest) if args.manifest else None,
+                                      args.participant, args.evidence_kind, args.consent,
+                                      load(args.preference) if args.preference else None)
+            elif args.cmd == "pilot-prompt-template":
+                result = pilot.prompt_template(pilot.load_document(args.freeze), data,
+                                               load(args.manifest) if args.manifest else None)
+            else:
+                result = pilot.evaluate_pilot(pilot.load_document(args.freeze), data,
+                                              pilot.load_document(args.predictions) if args.predictions else None,
+                                              load(args.manifest) if args.manifest else None)
+            write_exclusive(args.out, result, max_bytes=pilot.MAX_DOCUMENT)
+            print("Local pilot output written. Treat it as private.")
+            return 0
         if args.cmd in ("extract", "assess-extractor", "rubric-template"):
             source = load(args.manifest)
             if args.cmd == "extract":
