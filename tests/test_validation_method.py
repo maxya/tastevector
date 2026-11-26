@@ -178,6 +178,43 @@ class ValidationMethodTests(unittest.TestCase):
                                           "--out", str(report)]), 0)
             self.assertEqual(load(report)["model_runs"], [])
 
+    def test_declined_instructions_still_permits_matched_requests_and_scoring(self):
+        with TemporaryDirectory() as directory:
+            base = Path(directory).resolve()
+            frozen = dict(self.frozen, preference_text=None)
+            training = dict(self.data, votes=self.labelled["votes"][:len(self.train_pairs)])
+            flags = []
+            for name, value in (("freeze", frozen), ("manifest", self.source), ("families", self.families),
+                                ("data", training)):
+                path = base / name
+                write_exclusive(path, value)
+                flags.extend(("--" + name, str(path)))
+            requests = base / "requests"
+            self.assertEqual(method.main(["requests", *flags, "--budget", "5", "--out", str(requests)]), 0)
+            bundle = pilot.load_document(requests)
+            generic, feedback = bundle["requests"]
+            self.assertEqual([row["mode"] for row in bundle["requests"]], ["generic", "feedback"])
+            self.assertEqual(generic["pair"], feedback["pair"])
+            self.assertEqual(generic["options"], feedback["options"])
+            observations = {"version": 1, "requests_sha256": canonical_digest(bundle), "run_kind": "local",
+                            "model_id": "invented-smoke-record", "model_revision": "example",
+                            "settings": {"seed": 17}, "evidence_kind": "synthetic-test", "observations": []}
+            scores = method.score_observations(frozen, self.labelled, bundle, observations)["modes"]
+            self.assertEqual({mode: stats["decisive_pairs"] for mode, stats in scores.items()},
+                             {"generic": 1, "instructions": 1, "feedback": 1})
+            self.assertEqual(scores["instructions"]["status"], "unavailable_missing_preference_instructions")
+            self.assertIsNone(scores["instructions"]["accuracy"])
+            self.assertEqual(scores["feedback"]["missing_predictions"], 1)
+
+            forged = base / "forged"
+            write_exclusive(forged, dict(bundle, requests=[dict(generic, mode="instructions")]))
+            output = base / "prompt"
+            with redirect_stderr(io.StringIO()) as errors:
+                self.assertEqual(method.main(["render", "--requests", str(forged), "--id", generic["id"],
+                                              "--out", str(output)]), 2)
+            self.assertIn("validation_preference_instructions_unavailable", errors.getvalue())
+            self.assertFalse(output.exists())
+
     def test_consented_artifacts_require_private_reads_and_writes(self):
         with TemporaryDirectory() as directory:
             base = Path(directory).resolve()
@@ -195,6 +232,7 @@ class ValidationMethodTests(unittest.TestCase):
             flags.extend(("--audit-record", str(base / "audit"), "--attempted", str(len(self.train_pairs))))
             wide = base / "shared"
             wide.mkdir(mode=0o755)
+            wide.chmod(0o755)
             checkout = base / "checkout"
             checkout.mkdir(mode=0o700)
             (checkout / ".git").write_text("synthetic marker")

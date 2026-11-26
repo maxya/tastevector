@@ -60,10 +60,12 @@ Before observing held-out labels, select the evaluator and fix its exact version
 | Condition | Preference evidence |
 |---|---|
 | Generic AI judge | No individual preference instructions or examples. Judge broad task suitability among prequalified candidates. |
-| Explicit personalized instructions | Only the participant’s short frozen self-description. Record the effort spent writing it. |
+| Explicit personalized instructions | Only the participant’s short frozen self-description, if supplied. Record the effort spent writing it. |
 | Equivalent feedback | Only the exact decisive training observations used by the matched TasteVector prefix, as proposal pairs and displayed labels. The model sees proposal text and task prompts. TasteVector receives the same answers as numeric features. This compares the performance of realistic methods with equivalent label exposure, while the representations and prior training differ. |
 
 The candidate set and adjudicated hard requirements must match across conditions. Use the same frozen style and training budgets for any repeated baseline run. Do not tune prompts, exclude difficult pairs, or grant model evidence from outside the approved prefix. Sampled controls and analysis planned after inspection must be identified as exploratory.
+
+If a participant declines the self-description, the bundle still includes generic and matched-feedback requests. It omits instruction-only requests. The report identifies that mode as `unavailable_missing_preference_instructions`, retains the common decisive held-out denominator and leaves its accuracy and coverage null. Record the missing comparator and limit comparisons to available modes.
 
 Create the request bundle with the training-only dataset. Use the same actual attempted count and frozen schedule as the corresponding report. The bundle contains private coordinator fields and must stay local.
 

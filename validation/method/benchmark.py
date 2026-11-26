@@ -205,7 +205,7 @@ def displayed_pair(by, a, b, seed):
 
 def make_requests(frozen, data, manifest, families, order, budget, strategy):
     require(budget in BUDGETS and (budget != 40 or strategy != "low-margin"), "validation_budget")
-    require(bool(frozen["preference_text"]), "validation_frozen_preference_required")
+    modes = MODES if frozen["preference_text"] else ("generic", "feedback")
     training, counts = prefix(data, frozen, order, budget)
     by = {item["id"]: item["text"] for item in manifest["candidates"]}
     tasks = pilot.validate_data(data)
@@ -227,7 +227,7 @@ def make_requests(frozen, data, manifest, families, order, budget, strategy):
     requests = []
     for a, b in pilot.candidate_pairs(data, frozen["holdout_tasks"]):
         display, swapped = displayed_pair(by, a, b, seed)
-        for mode in MODES:
+        for mode in modes:
             request = {"mode": mode, "pair": [a, b], "swapped": swapped,
                        "task": families["tasks"][tasks[a]["task_id"]]["prompt"], "options": display}
             request["prompt_sha256"] = canonical_digest(render(context, request))
@@ -245,6 +245,7 @@ def render(bundle, request):
                "Return exactly one of A, B, TIE, ABSTAIN. Use ABSTAIN when there is insufficient evidence.",
                "task": request["task"], "options": request["options"]}
     if request["mode"] == "instructions":
+        require(bool(bundle["preferred_style"]), "validation_preference_instructions_unavailable")
         payload["preference_instructions"] = bundle["preferred_style"]
     if request["mode"] == "feedback":
         payload["feedback_examples"] = bundle["feedback_examples"]
@@ -289,6 +290,15 @@ def score_observations(frozen, data, bundle, observations):
         observed[request_id] = outcome
     scores = {}
     for mode in MODES:
+        if mode == "instructions" and not bundle["preferred_style"]:
+            held_pairs = pilot.candidate_pairs(data, frozen["holdout_tasks"])
+            labels = pilot.observed_labels(data)
+            scores[mode] = {
+                "status": "unavailable_missing_preference_instructions",
+                "decisive_pairs": sum(labels.get(pair) in ("a", "b") for pair in held_pairs),
+                "accuracy": None, "coverage": None, "selective_accuracy": None,
+            }
+            continue
         choices = {}
         counts = Counter()
         usage = {field: [] for field in ("latency_ms", "input_tokens", "output_tokens")}
