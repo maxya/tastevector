@@ -1,6 +1,6 @@
 # RESUME — TasteVector
 
-**As of 2026-11-26 · Phase 0.1 rename and P1 learning hardening passed local verification and independent review.**
+**As of 2026-11-26.** TasteVector is the local Python package and CLI. The canonical repository is https://github.com/maxya/tastevector on branch `main`. Local implementation through the approved MVP is authorized.
 
 ## Vision and decision
 Portable local personal judgment, learned from explicit comparisons and used to rank candidate artifacts from any agent. Scope: writing variants, not universal preferences. Algorithm (feature-based pairwise learning) is established; the product/UX/interoperability hypothesis needs real validation. Recent research warns that reward ranking does not guarantee downstream user benefit; compare prompt-based personalization and measure rework. The owner approved the TasteVector identity in ADR-006. License approval remains pending.
@@ -12,11 +12,14 @@ Portable local personal judgment, learned from explicit comparisons and used to 
 - Synthetic feedback sets for opposing profiles and unseen candidates; no text extraction or model calls. `bash bootstrap.sh` on Linux / Python 3.13.5 passed 15 unit test methods and demo. Opposing profiles prefer brief vs elaborate. Toy held-out 18/18 at full coverage is only a mechanical smoke test on repeated synthetic patterns, NOT real-user accuracy. See `harness/phase-00-verification.txt`.
 - Docs, editable diagrams, CI config, test gates, Codex prompts. Actual macOS/CI runs not performed.
 
-## Not implemented / blockers
-Interactive teaching UI, actual text rubric/extractor, feedback-store provenance and safe correction/deletion/rebuild, stale-profile invalidation, confidence calibration, feature validity testing, real held-out tasks/consenting users and crossover trial, optional adapter, license approval, independent privacy review. Heuristic abstention is not calibrated uncertainty. Printed rankings and profiles can reveal private taste; no real data in cloud-connected agent sessions. No evidence of product demand yet.
+## Current checkpoint
 
-## Next session
-Follow `AGENTS.md` and the phase gates in `PLANS.md`. P2 is next after approval. Scope includes the local comparison loop, owner-only feedback storage, correction, deletion, profile rebuild and stale-profile invalidation.
+The supplied source through P1 is tracked in `3304d72`. Its 27 tests and demo passed again from a clean archive. Sam independently built and installed the wheel and exercised all four original CLI commands. The sdist lacked the fixtures and scripts required for reproduction, a P5 packaging item.
 
-## Owner decisions
-Approve the license, first writing use case, local extractor model or deterministic rubric, pilot consent/retention. Default: keep stdlib until demonstrated user value. No external pushes/deployment or real private data in Codex. Timing estimates are hypotheses, not commitments.
+P2 adds an owner-only local store with candidate snapshot binding, explicit terminal comparisons, consent and randomized presentation, inspection, correction, deletion, deterministic rebuild, managed ranking and explicit export. Portable exports, original inputs and backups require owner-managed deletion.
+
+Sam passed P2 after verifying checkout-root rejection and an export/load roundtrip near the dataset limit. All 47 tests and the demo passed. Next local phase is P3 deterministic writing extraction.
+
+## Continuation
+
+Follow the execution ledger in [PLANS.md](PLANS.md) and the command evidence in [the build log](harness/build-log.md). Use only invented fixtures in agent sessions. Human rubric ratings, a consented pilot, security/privacy clearance for real data, macOS and hosted CI, name clearance, licensing and owner release approval are outstanding.

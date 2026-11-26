@@ -11,7 +11,7 @@ make test
 make demo
 ```
 
-Or `python3 -m unittest discover -s tests -v` and `python3 scripts/demo.py`. Python 3.11+, no runtime dependencies. The demo uses invented numeric features and scripted comparisons; opposite synthetic profiles rank the same unseen alternatives differently. It also shows next-pair selection and grouped evaluation. The synthetic benchmark is deliberately simple and is not evidence of real-user accuracy. Actual text extraction and interactive feedback collection are planned, not yet implemented. Scores/profile data are private; do not run real data through a cloud-connected agent.
+Or `python3 -m unittest discover -s tests -v` and `python3 scripts/demo.py`. Python 3.11+, no runtime dependencies. The demo uses invented numeric features and scripted comparisons; opposite synthetic profiles rank the same unseen alternatives differently. It also shows next-pair selection and grouped evaluation. The synthetic benchmark is deliberately simple and is not evidence of real-user accuracy. For interactive feedback collection, use the local teaching commands in [the implementation guide](docs/IMPLEMENTATION.md#p2-local-teaching). The current demo uses precomputed features. Scores/profile data are private; do not run real data through a cloud-connected agent.
 
 The CLI is available through `python3 -m tastevector.cli --help`, or `tastevector --help` after an optional package install.
 

@@ -1,5 +1,18 @@
 # Implementation roadmap
 
+## Execution ledger (2026-11-26)
+
+The owner authorized local implementation through P5 and a separate release-readiness review. The main agent integrates, grunt implements and Sam independently reviews each change. Each local gate includes the full tests, synthetic demo, diff inspection and a local commit. Real participants, license adoption, hosted runs and publication have separate gates.
+
+| Phase | Implementation package and acceptance evidence | Dependency / status |
+|---|---|---|
+| P0–P1 | Re-run tests, demo and bootstrap, preserve supplied source as a reviewable Git baseline | Verified locally at `3304d72` |
+| P2 | Implement compare, inspect, correct, forget, rebuild and explicit export in the CLI and private store. Exercise owner permissions, consent, provenance, interrupted updates and stale profile handling with synthetic fixtures. | Accepted locally, Sam PASS, 47 tests |
+| P3 | Connect a bounded offline writing extractor to the teaching workflow, document feature anchors, exercise stable snapshots, deterministic scores and independent human agreement measurement. | Depends on P2 contract. Human agreement needs independently collected ratings. |
+| P4 | Provide frozen group partitions, identical held-out pairs across baselines, budgeted active/random learning curves and a counterbalanced crossover protocol with outcome reporting. Test the mechanics on invented data. | Real pilot requires consent, owner retention decisions and human participation. |
+| P5 | Verify the CLI, local profile interchange and clean source/wheel installation, document limitations, run synthetic demo and release checks. | Independent local packaging work can proceed while pilot evidence is outstanding. Hosted matrix, name clearance, license and release approval remain external. |
+| Final | Independent whole-project review, installed CLI workflows, negative tests and privacy checks, review Git contents and reconcile each MVP requirement against evidence. | Release decision depends on all mandatory gates above. |
+
 Proposed 5–8 weeks part-time for a focused 0.1 if gates pass. Phase 0 is supplied. Phase 0.1 verifies the canonical project identity before development resumes. Keep scope to technical writing until actual usefulness is established.
 
 | Phase | Work packages / dependencies | Gate / evidence |

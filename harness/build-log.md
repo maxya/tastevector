@@ -23,3 +23,13 @@ Observed on Linux x86_64, Python 3.13.5: `bash bootstrap.sh` exit 0, 15 unit tes
 - The harder four-task synthetic fixture yielded 8/12 correct, 5/12 covered and 2/5 correct among covered comparisons. Tests verify removal of the held-out task’s candidates and votes before fitting. Single-task input now counts decisive comparisons in the denominator even when training is impossible.
 - Sam independently passed P1. In a single local comparison at 2,000 candidates, 10,000 decisive votes and 16 features, the P1 fit returned weights identical to the Phase 0.1 fit. The single-run timings were 10.330 seconds for Phase 0.1 and 10.516 seconds for P1. These checks use synthetic data and establish no real-user benefit or calibration.
 - Hosted CI, macOS, independent privacy review and real-user validation remain pending. P2 is the next approval boundary.
+
+## Full-roadmap preflight (2026-11-26)
+
+On `main`, only README, Git ignore rules and hosted CI configuration were tracked at `dac346b`. Confirmed the canonical origin locally. Recorded the supplied P0–P1 files in local commit `3304d72` after inspection. On Linux / Python 3.14.10, `make test` passed 27 tests, `make demo` ranked brief and elaborate first under the two opposing synthetic profiles and `bash bootstrap.sh` completed. The toy result was 18/18 with full coverage.
+
+Sam independently checked a clean archive of that commit, built the sdist and wheel, installed the wheel offline, ran all four installed CLI commands outside the checkout and checked profile mode 0600. Verdict: PASS WITH NONBLOCKING OBSERVATIONS. The initial sdist omitted files needed for its tests and documented demo. Carry this finding to P5 packaging. The installed grunt and sam roles run GPT-6.1 Sol.
+
+## P2 — Local teaching
+
+grunt implemented the private store, comparison and lifecycle commands and tests. Sam exercised an actual PTY comparison, confirmed detached export and deletion behavior and initially failed two medium findings. Checkout roots could receive state, and indentation could make a valid dataset export exceed the 2 MiB reader limit. The fixes check the destination itself and use compact bounded exports. Sam reproduced a successful 1,800,103-byte export/load roundtrip, confirmed oversize rejection occurs before creating the file and checked directory fsync after full deletion. Final verdict PASS. Integration ran `make test` (47 passed), `make demo` (passed) and `git diff --check`. Next P3.

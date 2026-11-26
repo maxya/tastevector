@@ -1,30 +1,139 @@
+"""TasteVector's offline command line interface."""
 import argparse
 import json
-import os
 import sys
-from .core import Invalid, load, train, rank, next_pair, evaluate
+
+from .core import Invalid, evaluate, load, next_pair, rank, require, train
+from .lifecycle import Store, write_exclusive
+
+
+def parser():
+    root = argparse.ArgumentParser(prog="tastevector")
+    commands = root.add_subparsers(dest="cmd", required=True)
+    for name in ("train", "rank", "next", "evaluate"):
+        command = commands.add_parser(name)
+        command.add_argument("--data", required=name != "next")
+        if name == "train":
+            command.add_argument("--out", required=True)
+        if name in ("rank", "next"):
+            source = command.add_mutually_exclusive_group(required=True)
+            source.add_argument("--profile")
+            source.add_argument("--store")
+            command.add_argument("--task", required=True)
+    for name in ("ingest", "compare", "inspect", "correct", "forget", "rebuild", "export"):
+        command = commands.add_parser(name)
+        command.add_argument("--store", required=True,
+                             help="absolute private directory outside the repository")
+        if name == "ingest":
+            command.add_argument("--data", required=True)
+            command.add_argument("--manifest")
+        if name == "compare":
+            command.add_argument("--task", required=True)
+            command.add_argument("--manifest")
+            command.add_argument("--consent", action="store_true",
+                                 help="consent to storing explicit choices and optional reasons")
+            command.add_argument("--limit", type=int, default=5,
+                                 help="maximum comparisons this session (1..30)")
+        if name == "inspect":
+            command.add_argument("--feedback", action="store_true",
+                                 help="explicitly print private feedback records")
+        if name in ("correct", "forget"):
+            command.add_argument("--a", required=name == "correct")
+            command.add_argument("--b", required=name == "correct")
+        if name == "correct":
+            command.add_argument("--choice", choices=("a", "b", "tie", "skip"), required=True)
+            command.add_argument("--reason", default="")
+        if name == "forget":
+            command.add_argument("--all", action="store_true")
+            command.add_argument("--confirm", action="store_true")
+        if name == "export":
+            command.add_argument("--kind", choices=("profile", "dataset", "feedback"), required=True)
+            command.add_argument("--out", required=True)
+            command.add_argument("--confirm", action="store_true")
+    return root
+
+
+def compare(store, args):
+    require(args.consent, "explicit_consent_required")
+    require(1 <= args.limit <= 30, "comparison_session_limit")
+    require(sys.stdin.isatty() and sys.stdout.isatty(), "comparison_requires_local_terminal")
+    text_manifest = load(args.manifest) if args.manifest else None
+    saved = 0
+    for _ in range(args.limit):
+        comparison = store.comparison(args.task, text_manifest)
+        if comparison is None:
+            print("No unvoted pairs remain for this task.")
+            break
+        print("Choose the writing you prefer. Enter A, B, tie, skip, or q to finish.")
+        for label, candidate_id in zip(("A", "B"), comparison["order"]):
+            print(f"\n{label} [{candidate_id}]")
+            if candidate_id in comparison["texts"]:
+                print(comparison["texts"][candidate_id])
+            else:
+                print("Precomputed candidate. Review its original writing before choosing.")
+        while True:
+            try:
+                choice = input("\nChoice: ").strip().lower()
+            except EOFError:
+                choice = "q"
+            if choice in ("a", "b", "tie", "skip", "q"):
+                break
+            print("Enter A, B, tie, skip, or q.")
+        if choice == "q":
+            break
+        try:
+            reason = input("Reason (optional): ")
+        except EOFError:
+            reason = ""
+        store.vote(comparison, choice, reason=reason, consent=True)
+        saved += 1
+        print("Choice saved. Managed profile requires rebuild.")
+    return {"saved_comparisons": saved}
+
+
+def lifecycle(args):
+    store = Store(args.store)
+    if args.cmd == "ingest":
+        return store.ingest(load(args.data), load(args.manifest) if args.manifest else None)
+    if args.cmd == "compare":
+        return compare(store, args)
+    if args.cmd == "inspect":
+        return store.inspect(args.feedback)
+    if args.cmd == "correct":
+        return store.correct(args.a, args.b, args.choice, args.reason)
+    if args.cmd == "forget":
+        require(args.all != (args.a is not None or args.b is not None),
+                "choose_all_or_comparison")
+        return store.forget(args.a, args.b, args.confirm)
+    if args.cmd == "rebuild":
+        return store.rebuild()
+    return store.export(args.out, args.kind, args.confirm)
+
 
 def main(argv=None):
-    p=argparse.ArgumentParser(prog="tastevector");s=p.add_subparsers(dest="cmd",required=True)
-    for name in ("train","rank","next","evaluate"):
-        c=s.add_parser(name);c.add_argument("--data",required=True)
-        if name=="train": c.add_argument("--out",required=True)
-        if name in ("rank","next"):
-            c.add_argument("--profile",required=True);c.add_argument("--task",required=True)
-    a=p.parse_args(argv)
+    args = parser().parse_args(argv)
     try:
-        d=load(a.data)
-        if a.cmd=="train":
-            profile=train(d)
-            fd=os.open(a.out,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
-            with os.fdopen(fd,"w",encoding="utf-8") as f:
-                json.dump(profile,f,indent=2,allow_nan=False);f.write("\n")
+        if args.cmd in ("ingest", "compare", "inspect", "correct", "forget", "rebuild", "export"):
+            result = lifecycle(args)
+        elif args.cmd == "train":
+            write_exclusive(args.out, train(load(args.data)))
             print("Local profile written. Treat it as private.")
+            return 0
+        elif args.cmd == "evaluate":
+            result = evaluate(load(args.data))
+        elif args.store:
+            data = load(args.data) if args.data else None
+            result = Store(args.store).predict(data, args.task, acquisition=args.cmd == "next")
         else:
-            result=evaluate(d) if a.cmd=="evaluate" else (rank if a.cmd=="rank" else next_pair)(load(a.profile),d,a.task)
-            print(json.dumps(result,indent=2,allow_nan=False))
+            require(args.data is not None, "data_required")
+            result = (rank if args.cmd == "rank" else next_pair)(load(args.profile), load(args.data), args.task)
+        print(json.dumps(result, indent=2, allow_nan=False))
         return 0
-    except (Invalid,OSError,UnicodeError,TypeError,ValueError,OverflowError,RecursionError) as e:
-        print("Rejected: "+(str(e) if isinstance(e,Invalid) else "local_input_or_io_error"),file=sys.stderr);return 2
+    except (Invalid, OSError, UnicodeError, TypeError, ValueError, OverflowError, RecursionError) as error:
+        message = str(error) if isinstance(error, Invalid) else "local_input_or_io_error"
+        print("Rejected: " + message, file=sys.stderr)
+        return 2
 
-if __name__=="__main__": raise SystemExit(main())
+
+if __name__ == "__main__":
+    raise SystemExit(main())
