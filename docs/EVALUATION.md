@@ -33,3 +33,24 @@ GOALS.md targets guide decision, not guarantees. If fewer than 60% predictions c
 6. Apply the predeclared GOALS.md thresholds and record the decision as proceed, pivot or insufficient evidence. Never combine synthetic runs with participant results. Aggregate sharing requires separate consent.
 
 A one-week follow-up on fresh tasks can probe drift. Record attendance and changes to rubric or procedure. A changed extractor or rubric starts a new evaluation condition.
+
+## A limit a pilot should test
+
+Two invented proposals, “Prefer a local queue for new jobs.” and “Prefer a cloud queue for new jobs.”, each produce the exact vector `[0.9825, 0.0, 0.0, 0.175]` under `technical-writing-lexical-v1`. Reproduce this from the checkout:
+
+```sh
+python3 - <<'PY'
+from tastevector.extractor import WritingExtractor
+extract = WritingExtractor().extract
+for option in ("local", "cloud"):
+    print(extract(f"Prefer a {option} queue for new jobs."))
+PY
+```
+
+Any profile using these four features assigns the two proposals identical utility. More votes cannot teach this rubric to distinguish these alternatives. An application can exclude an option that violates a hard requirement before ranking. If both options meet requirements and a participant consistently distinguishes them, record the feature collision and the abstention. Keep that pair in the predeclared evaluation denominator whenever the participant casts a decisive vote. Count collisions separately from changing preferences and from wrong non-abstained predictions.
+
+## Validation kit
+
+The [benchmark guide](../validation/method/README.md) defines the frozen comparison budgets and judge conditions. The [synthetic results](../validation/method/RESULTS.md) record the observed numerical benchmarks. The [coordinator kit](../validation/pilot/README.md) covers independent ratings, teaching, blinded held-out choices, timing, quality checks and withdrawal. Retain method-specific denominators and disclose missing model and participant outcomes in the release decision.
+
+For a reported head-to-head difference, use the same participant, training prefix, held-out pairs and hard-quality screen for both methods. For overall accuracy the percentage-point difference is 100 times the difference in correct counts divided by the shared decisive-pair count. Report each method’s coverage and wrong returned choices as well. Selective accuracies may use different subsets. Preserve groups in uncertainty estimates, and show individual outcomes alongside any participant-level summary. Five participants support an exploratory decision. Missing comparator predictions block a superiority claim.

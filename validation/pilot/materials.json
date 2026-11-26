@@ -1,0 +1,537 @@
+{
+  "version": 1,
+  "tasks": [
+    {
+      "id": "pantry-labels",
+      "family": "pantry-labels",
+      "purpose": "ranking",
+      "prompt": "A community pantry is testing dates on shelf labels. Explain how to label the next 12 deliveries and what to do when a date is unreadable.",
+      "hard_requirements": [
+        "12 incoming deliveries receive the delivery date on the shelf label.",
+        "Unreadable dates go to the coordinator before stocking."
+      ],
+      "candidates": [
+        {
+          "id": "v01-q",
+          "text": "Label the next 12 deliveries with their arrival dates. If a date cannot be read, set that delivery aside and ask the coordinator before it reaches a shelf."
+        },
+        {
+          "id": "v01-m",
+          "text": "# Date-label trial\n- Put the arrival date on the shelf label for each of the next 12 deliveries.\n- Hold any delivery with an unreadable date away from the shelves.\n- Have the coordinator confirm the date before it is stocked."
+        },
+        {
+          "id": "v01-x",
+          "text": "For the next 12 deliveries, the person receiving the goods writes the arrival date on the shelf label during intake. If the date is unreadable, leave the delivery at intake and have the coordinator resolve the date before anyone shelves it."
+        },
+        {
+          "id": "v01-k",
+          "text": "Treat an unreadable date as a stop at intake. Keep the delivery off the shelves and check with the coordinator. For each of the next 12 deliveries, enter the arrival date on the corresponding shelf label as part of normal stocking."
+        }
+      ]
+    },
+    {
+      "id": "library-cart",
+      "family": "library-cart",
+      "purpose": "ranking",
+      "prompt": "A reading room will test a new returns cart for 3 shifts. Propose a trial that keeps the walkway clear and states when to move the cart back.",
+      "hard_requirements": [
+        "Trial duration is 3 shifts.",
+        "Keep the walkway clear and move the cart back if it blocks access."
+      ],
+      "candidates": [
+        {
+          "id": "v02-m",
+          "text": "Try the returns cart for 3 shifts. Keep the walkway clear, and move the cart back to its previous place if it blocks access."
+        },
+        {
+          "id": "v02-x",
+          "text": "# Returns cart trial\n- Set the cart outside the walkway.\n- Try the new location for 3 shifts.\n- Move it back if it blocks access."
+        },
+        {
+          "id": "v02-k",
+          "text": "For 3 shifts the cart will sit at the new return point, with staff keeping the walkway clear while readers return books. Bring it back to its previous location whenever it would block access through that part of the room."
+        },
+        {
+          "id": "v02-q",
+          "text": "Start with the path people use to pass the desk. Keep that path clear throughout the 3 trial shifts. If the returns cart blocks access, restore its former location and use the original return routine."
+        }
+      ]
+    },
+    {
+      "id": "garden-water",
+      "family": "garden-water",
+      "purpose": "ranking",
+      "prompt": "A garden club has 6 beds and wants to try morning soil checks. Specify what goes on the paper log and what to do when a bed is already wet.",
+      "hard_requirements": [
+        "Check all 6 beds in the morning and log the bed and soil condition.",
+        "Skip watering beds that are already wet."
+      ],
+      "candidates": [
+        {
+          "id": "v03-x",
+          "text": "Each morning, check all 6 beds. Write the bed and its soil condition on the paper log. Skip watering any bed that is already wet."
+        },
+        {
+          "id": "v03-k",
+          "text": "# Morning checklist\n- Check the soil in all 6 beds.\n- Note each bed and its condition on the paper log.\n- Leave an already wet bed unwatered."
+        },
+        {
+          "id": "v03-q",
+          "text": "For the morning round, use a single paper log to record a soil observation against each of the 6 garden beds so another volunteer can see what was checked. If a bed is already wet, record that condition and leave it without additional water."
+        },
+        {
+          "id": "v03-m",
+          "text": "An already wet bed needs no additional water. Describe its condition on the paper log just as you would for a dry bed. Complete the morning round by recording a bed and a soil condition for all 6 beds."
+        }
+      ]
+    },
+    {
+      "id": "meeting-captions",
+      "family": "meeting-captions",
+      "purpose": "ranking",
+      "prompt": "A volunteer group will trial live captions for 2 meetings. Explain how one person checks visibility and what happens if captions disappear.",
+      "hard_requirements": [
+        "Trial lasts 2 meetings with one person checking visibility.",
+        "If captions disappear, pause and restore them before continuing."
+      ],
+      "candidates": [
+        {
+          "id": "v04-k",
+          "text": "For 2 meetings, ask one person to check that the captions can be seen. If captions disappear, pause the meeting and restore them before continuing."
+        },
+        {
+          "id": "v04-q",
+          "text": "# Caption trial\n- Run captions for 2 meetings.\n- Assign one person to check that they remain visible.\n- Pause and restore captions if they disappear."
+        },
+        {
+          "id": "v04-m",
+          "text": "Designate one person at each of the 2 trial meetings as the visibility checker, with permission to interrupt the discussion if captions disappear. Pause when this happens and resume only after the captions are visible again."
+        },
+        {
+          "id": "v04-x",
+          "text": "If captions disappear, take a pause and bring them back before the discussion continues. Give one person the visibility check during each of the 2 meetings so the decision to pause is clear."
+        }
+      ]
+    },
+    {
+      "id": "bike-rack",
+      "family": "bike-rack",
+      "purpose": "ranking",
+      "prompt": "A workshop is marking 8 bicycle rack positions. State where to record occupied positions and how to handle a position that cannot be used.",
+      "hard_requirements": [
+        "Mark 8 positions and log occupied positions on a clipboard.",
+        "Flag unusable positions and leave them empty."
+      ],
+      "candidates": [
+        {
+          "id": "v05-q",
+          "text": "Mark 8 positions on the bicycle rack and record the occupied ones on the clipboard. Flag any position that cannot be used and leave it empty."
+        },
+        {
+          "id": "v05-m",
+          "text": "# Rack check\n- Mark 8 bicycle positions.\n- List occupied positions on the clipboard.\n- Flag and leave unusable positions empty."
+        },
+        {
+          "id": "v05-x",
+          "text": "Mark 8 physical positions at the rack and use the clipboard to record which positions are occupied as bicycles arrive. When a position cannot be used, flag it and leave the space empty so another person does not assign a bicycle to it."
+        },
+        {
+          "id": "v05-k",
+          "text": "Leave unusable positions empty and attach a flag identifying them. Mark 8 positions at the rack to begin the trial. During use, record occupied positions on the clipboard."
+        }
+      ]
+    },
+    {
+      "id": "choir-scores",
+      "family": "choir-scores",
+      "purpose": "ranking",
+      "prompt": "A choir lends 10 score folders during rehearsal. Propose a checkout mark and a same-day response to a missing folder.",
+      "hard_requirements": [
+        "Mark each of 10 score folders on checkout without collecting names.",
+        "Notify the rehearsal lead that day if a folder is missing."
+      ],
+      "candidates": [
+        {
+          "id": "v06-m",
+          "text": "Mark each of the 10 score folders on checkout using its folder number and no names. Tell the rehearsal lead the same day if a folder is missing."
+        },
+        {
+          "id": "v06-x",
+          "text": "# Folder checkout\n- Mark the folder number when any of the 10 folders goes out.\n- Leave personal names off the sheet.\n- Report missing folders to the rehearsal lead that day."
+        },
+        {
+          "id": "v06-k",
+          "text": "For the 10 loan folders, put a mark beside the folder number at checkout so rehearsal staff can reconcile the set without collecting names. If one is missing when the set is checked, contact the rehearsal lead that day."
+        },
+        {
+          "id": "v06-q",
+          "text": "A missing folder should go on the rehearsal lead’s list that same day. Have volunteers make a checkout mark using only the folder number. Apply the process to all 10 score folders."
+        }
+      ]
+    },
+    {
+      "id": "route-map",
+      "family": "route-map",
+      "purpose": "ranking",
+      "prompt": "A walking group will test 4 printed route signs. Explain how to confirm that signs point correctly and what to do if one is wrong.",
+      "hard_requirements": [
+        "Test 4 signs by walking the route.",
+        "Cover an incorrect sign and tell the route lead."
+      ],
+      "candidates": [
+        {
+          "id": "v07-x",
+          "text": "Walk the route to verify all 4 printed signs point correctly. Cover a sign that points the wrong way and report it to the route lead."
+        },
+        {
+          "id": "v07-k",
+          "text": "# Verify the signs\n- Walk the route with the 4 signs in place.\n- Check which direction each one points.\n- Cover any wrong sign and let the route lead know."
+        },
+        {
+          "id": "v07-q",
+          "text": "Have a volunteer follow the walk from start to finish and check the direction shown on each of the 4 printed signs along the route. If one points the wrong way, cover it until the route lead can look at the problem and tell the lead what was found."
+        },
+        {
+          "id": "v07-m",
+          "text": "An incorrect sign should be covered and reported to the route lead. Check for mistakes by walking the route as a visitor would. Verify the direction on all 4 signs during that walk."
+        }
+      ]
+    },
+    {
+      "id": "tool-drying",
+      "family": "tool-drying",
+      "purpose": "ranking",
+      "prompt": "A ceramics studio wants to test 5 drying trays after a class. Describe how to mark trays and what to do with tools that remain damp.",
+      "hard_requirements": [
+        "Mark 5 trays with placement date.",
+        "Leave tools that remain damp on the tray."
+      ],
+      "candidates": [
+        {
+          "id": "v08-k",
+          "text": "Mark each of the 5 drying trays with the date tools were placed on it. Leave damp tools on the tray until they finish drying."
+        },
+        {
+          "id": "v08-q",
+          "text": "# Tray check\n- Use 5 labeled drying trays.\n- Write the placement date on each tray.\n- Leave a tool on its tray if it is still damp."
+        },
+        {
+          "id": "v08-m",
+          "text": "At the end of class, assign tools to 5 trays and put the placement date on each tray so the next volunteer can follow the drying trial. If any tool is still damp at the next check, leave it on the tray to finish drying."
+        },
+        {
+          "id": "v08-x",
+          "text": "A tool that is still damp stays where it is to finish drying. Label the 5 trays with the date the tools were placed on them. Use those labels when returning to check the trays."
+        }
+      ]
+    },
+    {
+      "id": "newsletter-copy",
+      "family": "newsletter-copy",
+      "purpose": "ranking",
+      "prompt": "An association is preparing 3 versions of a newsletter heading. Describe a check at narrow screen width and a response when a word gets cut off.",
+      "hard_requirements": [
+        "Check all 3 headings at narrow screen width.",
+        "Rewrite and retest a heading if a word is cut off."
+      ],
+      "candidates": [
+        {
+          "id": "v09-q",
+          "text": "Check all 3 headings at a narrow screen width. If a word gets cut off, rewrite that heading and test it again at that width."
+        },
+        {
+          "id": "v09-m",
+          "text": "# Heading check\n- Preview all 3 newsletter headings at narrow width.\n- Look for a cut-off word.\n- Rewrite and retest any affected heading."
+        },
+        {
+          "id": "v09-x",
+          "text": "Preview each of the 3 competing headings in a narrow display so the team can see what a reader with limited screen space would see. If the preview cuts off a word, revise the affected heading and run the same narrow-width check again."
+        },
+        {
+          "id": "v09-k",
+          "text": "A heading with a cut-off word needs a rewrite and a repeat check at the same narrow width. Do that width check on each of the 3 newsletter options before choosing one to send."
+        }
+      ]
+    },
+    {
+      "id": "hall-reuse",
+      "family": "hall-reuse",
+      "purpose": "ranking",
+      "prompt": "A community hall tests 9 reusable drink cups. Explain when to count cups and how to handle a cracked cup.",
+      "hard_requirements": [
+        "Count all 9 cups before and after the event.",
+        "Remove a cracked cup from use."
+      ],
+      "candidates": [
+        {
+          "id": "v10-m",
+          "text": "Count the 9 cups before and after the event. Take any cracked cup out of use when you find it."
+        },
+        {
+          "id": "v10-x",
+          "text": "# Reuse trial\n- Count all 9 cups before the event.\n- Count them again afterward.\n- Set cracked cups aside and keep them out of use."
+        },
+        {
+          "id": "v10-k",
+          "text": "Use a count of the 9 reusable cups before people arrive and again after the event to track the set through the trial. If a cup shows a crack during either check, take it out of circulation so it cannot be offered to a visitor."
+        },
+        {
+          "id": "v10-q",
+          "text": "Remove cracked cups from use as soon as you notice them. Count all 9 before the event starts and count them again afterward."
+        }
+      ]
+    },
+    {
+      "id": "school-books",
+      "family": "school-books",
+      "purpose": "ranking",
+      "prompt": "A school reading group is trying 7 cardboard book dividers. Explain how to check they stand upright and what to do if a divider bends.",
+      "hard_requirements": [
+        "Check all 7 dividers after open reading time.",
+        "Replace a bent divider before the next session."
+      ],
+      "candidates": [
+        {
+          "id": "v11-x",
+          "text": "After open reading time, check that all 7 dividers still stand upright. Replace any bent divider before the next session."
+        },
+        {
+          "id": "v11-k",
+          "text": "# Divider check\n- Wait until open reading time ends.\n- Check whether all 7 dividers stand upright.\n- Replace any bent divider before the next session."
+        },
+        {
+          "id": "v11-q",
+          "text": "When open reading time ends, check whether each of the 7 cardboard dividers is still upright and available to separate books. Replace a bent divider before readers begin the next session so the next trial starts with an intact set."
+        },
+        {
+          "id": "v11-m",
+          "text": "If a divider bends, replace it ahead of the next session. Make the check just after open reading time. Look at all 7 dividers so a bent one does not get missed."
+        }
+      ]
+    },
+    {
+      "id": "photo-order",
+      "family": "photo-order",
+      "purpose": "ranking",
+      "prompt": "A club will display 11 invented location photographs. Propose a check against the printed layout and a response to a photo placed in the wrong spot.",
+      "hard_requirements": [
+        "Check all 11 photos against the printed layout.",
+        "Move a misplaced photo before the display is opened."
+      ],
+      "candidates": [
+        {
+          "id": "v12-k",
+          "text": "Match all 11 photos to the printed layout. If a photo is in the wrong spot, move it to the correct one before the display opens."
+        },
+        {
+          "id": "v12-q",
+          "text": "# Display setup\n- Compare each of the 11 photos with the layout.\n- Flag differences during setup.\n- Move misplaced photos before opening."
+        },
+        {
+          "id": "v12-m",
+          "text": "Use the printed layout as the reference when checking the positions of all 11 invented location photographs, working from one end of the display to the other. If a location does not match the layout, move the photograph to the correct spot before visitors arrive."
+        },
+        {
+          "id": "v12-x",
+          "text": "Move any misplaced photograph before opening the display. To find mismatches, compare the printed layout with the placement of all 11 photographs during setup."
+        }
+      ]
+    },
+    {
+      "id": "puzzle-loan",
+      "family": "puzzle-loan",
+      "purpose": "ranking",
+      "prompt": "A game café will lend 13 puzzle boxes. Describe the return check and what to do if a piece is missing.",
+      "hard_requirements": [
+        "Check all 13 boxes for missing pieces at return.",
+        "Mark incomplete boxes and set them aside."
+      ],
+      "candidates": [
+        {
+          "id": "v13-q",
+          "text": "Check each of the 13 puzzle boxes for missing pieces at return. Mark an incomplete box and set it aside."
+        },
+        {
+          "id": "v13-m",
+          "text": "# Puzzle returns\n- Check each of the 13 boxes on return.\n- Look for missing pieces before reshelving.\n- Mark incomplete boxes and set them aside."
+        },
+        {
+          "id": "v13-x",
+          "text": "When a box returns, check whether its pieces are complete before treating it as available for another loan. Apply this check to all 13 boxes. Mark any incomplete box and put it aside for later review."
+        },
+        {
+          "id": "v13-k",
+          "text": "An incomplete box stays off the loan shelf with a mark identifying it. Follow this process by checking each of the 13 puzzle boxes for missing pieces as it is returned."
+        }
+      ]
+    },
+    {
+      "id": "market-tally",
+      "family": "market-tally",
+      "purpose": "ranking",
+      "prompt": "A market stand is trying 14 reusable baskets. State when to record the count and what to do if a basket has a broken handle.",
+      "hard_requirements": [
+        "Record the count of 14 baskets before the stand opens.",
+        "Set a basket with a broken handle aside."
+      ],
+      "candidates": [
+        {
+          "id": "v14-m",
+          "text": "Record the count of 14 baskets before opening the stand. If a basket has a broken handle, set it aside."
+        },
+        {
+          "id": "v14-x",
+          "text": "# Basket trial\n- Count the 14 reusable baskets before opening.\n- Write the count down.\n- Set aside any basket with a broken handle."
+        },
+        {
+          "id": "v14-k",
+          "text": "Before customers arrive, count the 14 reusable baskets assigned to the stand and put the opening count on the tally sheet. A basket with a broken handle should be set aside when spotted."
+        },
+        {
+          "id": "v14-q",
+          "text": "A basket with a broken handle belongs in the set-aside area. Before opening the stand, check the basket set and record its count of 14 on the tally sheet."
+        }
+      ]
+    },
+    {
+      "id": "lantern-kit",
+      "family": "distribution-check",
+      "purpose": "crossover",
+      "prompt": "An arts club needs a short instruction for testing 6 paper lantern kits. Include a pre-distribution check and a same-evening report for an incomplete kit.",
+      "hard_requirements": [
+        "Check 6 kits before distribution.",
+        "Report any incomplete kit to the event lead that evening."
+      ],
+      "candidates": [
+        {
+          "id": "v15-x",
+          "text": "Check all 6 kits before distributing them. Tell the event lead that evening if a kit is incomplete."
+        },
+        {
+          "id": "v15-k",
+          "text": "# Kit checks\n- Check all 6 kits before distributing them.\n- Set an incomplete kit aside.\n- Notify the event lead that evening."
+        },
+        {
+          "id": "v15-q",
+          "text": "Assign a volunteer to check the contents of all 6 paper lantern kits before distribution, leaving time to note incomplete sets. If a check finds an incomplete kit, have the volunteer report it to the event lead that evening."
+        },
+        {
+          "id": "v15-m",
+          "text": "An incomplete kit should be reported to the event lead on the same evening. Give the volunteer that instruction before they check all 6 kits for distribution."
+        }
+      ]
+    },
+    {
+      "id": "badge-kit",
+      "family": "distribution-check",
+      "purpose": "crossover",
+      "prompt": "A volunteer clinic needs a short instruction for testing 6 blank session badges. Include a pre-distribution check and a same-evening report for an unreadable badge.",
+      "hard_requirements": [
+        "Check 6 blank badges for readability before distribution.",
+        "Report any unreadable badge to the event lead that evening."
+      ],
+      "candidates": [
+        {
+          "id": "v16-k",
+          "text": "Check all 6 badges for readability before distributing them. Tell the event lead that evening about any unreadable badge."
+        },
+        {
+          "id": "v16-q",
+          "text": "# Badge checks\n- Read all 6 badges before handing them out.\n- Set an unreadable badge aside.\n- Notify the event lead that evening."
+        },
+        {
+          "id": "v16-m",
+          "text": "Assign a volunteer to check the readability of all 6 blank badges before distribution, leaving time to note badges that cannot be read. If a check finds an unreadable badge, have the volunteer report it to the event lead that evening."
+        },
+        {
+          "id": "v16-x",
+          "text": "Report an unreadable badge to the event lead on the same evening. Before handing out the badges, ask the volunteer to check all 6 for readability."
+        }
+      ]
+    },
+    {
+      "id": "desk-kit",
+      "family": "distribution-check",
+      "purpose": "crossover",
+      "prompt": "A model railway show needs a short instruction for testing 6 desk signs. Include a pre-distribution check and a same-evening report for a damaged sign.",
+      "hard_requirements": [
+        "Check 6 desk signs for damage before distribution.",
+        "Report a damaged sign to the event lead that evening."
+      ],
+      "candidates": [
+        {
+          "id": "v17-q",
+          "text": "Check all 6 signs for damage before distributing them. Tell the event lead that evening if a sign is damaged."
+        },
+        {
+          "id": "v17-m",
+          "text": "# Sign checks\n- Inspect all 6 desk signs before distributing them.\n- Set a damaged sign aside.\n- Notify the event lead that evening."
+        },
+        {
+          "id": "v17-x",
+          "text": "Assign a volunteer to check the condition of all 6 desk signs before distribution, leaving time to note damage. If a check finds a damaged sign, have the volunteer report it to the event lead that evening."
+        },
+        {
+          "id": "v17-k",
+          "text": "Report a damaged desk sign to the event lead on the same evening. Give the volunteer that instruction before they check all 6 signs for damage and distribute them."
+        }
+      ]
+    },
+    {
+      "id": "seed-packet",
+      "family": "seed-packet",
+      "purpose": "practice",
+      "prompt": "A seed swap needs a short notice about 4 packets. Explain when to put out the packets and what to do if a label is detached.",
+      "hard_requirements": [
+        "Put out 4 packets at the opening table check.",
+        "Set a packet with a detached label aside."
+      ],
+      "candidates": [
+        {
+          "id": "v18-m",
+          "text": "At opening, put out the 4 packets. If a label is detached, set the packet aside."
+        },
+        {
+          "id": "v18-x",
+          "text": "# Opening table check\n- Put 4 packets on the table at opening.\n- Check the labels before offering them.\n- Set a packet aside if its label has fallen off."
+        },
+        {
+          "id": "v18-k",
+          "text": "At the opening table check, put out the 4 seed packets for the swap. If a label is detached from any of the packets, put that packet aside so it is not offered without a label."
+        },
+        {
+          "id": "v18-q",
+          "text": "A detached label means the packet needs to be set aside. At opening, put 4 packets on the swap table, checking labelling as they go out."
+        }
+      ]
+    },
+    {
+      "id": "chalk-test",
+      "family": "chalk-test",
+      "purpose": "rating",
+      "prompt": "A community theatre needs to review 4 ways to describe a chalk mark. Explain how to mark the path and check it before a rehearsal.",
+      "hard_requirements": [
+        "Mark the agreed path in chalk.",
+        "Check the markings before rehearsal."
+      ],
+      "candidates": [
+        {
+          "id": "v19-x",
+          "text": "Mark the agreed path in chalk and check the result before rehearsal."
+        },
+        {
+          "id": "v19-k",
+          "text": "# Path preparation\n- Mark the agreed route with chalk.\n- Walk back along it to check visibility.\n- Complete the check before rehearsal."
+        },
+        {
+          "id": "v19-q",
+          "text": "Use chalk to mark the path the group has agreed on. Walk along the markings before rehearsal to make sure someone following the route can see where the path goes, fixing any gaps you notice during the check."
+        },
+        {
+          "id": "v19-m",
+          "text": "Before rehearsal, check that the markings along the agreed route are clear. Put the path on the ground with chalk so the group can see where to walk during rehearsal."
+        }
+      ]
+    }
+  ]
+}
