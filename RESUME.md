@@ -1,6 +1,6 @@
 # RESUME — TasteVector
 
-**Release decision on 2026-11-26: hold.** The local Python package and executable are both named `tastevector`. The canonical checkout is on `main` at [maxya/tastevector](https://github.com/maxya/tastevector). The local engineering roadmap through P5 is implemented. Public release depends on the remaining human, platform and owner gates below.
+**Public release recommendation on 2026-11-26: NO-GO.** The local Python package and executable are both named `tastevector`. The canonical checkout is on `main` at [maxya/tastevector](https://github.com/maxya/tastevector). The local engineering roadmap through P5 is implemented. Public release depends on the remaining human, platform and owner gates below.
 
 ## What works
 
@@ -10,7 +10,7 @@
 - Frozen group splits, randomized and low-margin learning curves, rubric and nearest-neighbor baselines, blinded prompt prediction imports, task-group bootstrap intervals and paired crossover reports support local evaluation. Human ratings, model outputs and workflow outcomes must be supplied independently.
 - The Python runtime uses the standard library. It has no network adapter, model download, database service or telemetry. Package checks exercise the wheel and source installation outside the checkout.
 
-## Engineering record
+## Accepted P0–P5 engineering record (checkpoint `3611cc1`)
 
 | Phase | Commit | Independent reviewer result |
 |---|---|---|
@@ -20,9 +20,9 @@
 | P4 pilot tooling | `3e8befc` | PASS WITH NONBLOCKING OBSERVATIONS. Canonical prompt validation was repaired, task-group uncertainty added and the per-pair blinding protocol clarified. |
 | P5 local release work | `06f6dff` | PASS after correction-reason entry was made to fail closed on terminal echo-control failure. |
 
-The main agent integrated the work. The available configured grunt and sam roles used GPT-6.1 Sol. The implementation and independent review ran as separate agents. Per-phase commands, results and remediation are in [the build log](harness/build-log.md). [PLANS.md](PLANS.md) is the phase ledger.
+For the P0–P5 run, the configured grunt and sam roles used GPT-6.1 Sol. The implementation and independent review ran as separate agents. Per-phase commands, results and remediation are in [the build log](harness/build-log.md). [PLANS.md](PLANS.md) is the phase ledger.
 
-## Verification
+## P0–P5 verification at the accepted checkpoint
 
 Sam’s final whole-project verdict is **PASS for local engineering, BLOCKED for public release**. Requirements TE-01 through TE-05 passed local verification. TE-06 still needs independent human rubric agreement. TE-07 still needs an actual pilot and a workflow-benefit decision. TE-08 passed local CLI and package verification. Hosted execution, macOS and owner release gates are open. No material engineering finding remained after re-review.
 
@@ -32,12 +32,27 @@ The audited release check passed from the selected source files, including extra
 
 The toy six-task comparison yields 18/18 decisive predictions with full coverage. The separate harder four-task fixture yielded 8/12 correct, 5/12 covered and 2/5 correct among covered comparisons. These fixtures test ranking mechanics and failure handling. No participant result, measured workflow saving or calibrated confidence estimate exists.
 
-## Continue from this checkpoint
+## V1–V6 validation handoff
 
-1. Confirm a trusted isolated local environment, complete the security/privacy review for the intended pilot and agree on consent, retention, withdrawal and export handling. Keep private data outside Git and outside cloud-connected agent sessions. Logical deletion covers the managed store. The owner controls detached copies, terminal logs and backups.
-2. Collect independent blinded rubric scores using the [rubric protocol](docs/WRITING-RUBRIC.md). Inspect feature agreement and decide whether to freeze this rubric for a real pilot.
-3. With at least five consenting participants, run the [frozen pilot](docs/PILOT-CLI.md) and [fresh-task crossover](docs/CROSSOVER.md) as specified in [the evaluation protocol](docs/EVALUATION.md). Measure the actual explicit-prompt baseline. Resolve the distinction between overall and selective accuracy before viewing outcomes. Check accuracy, coverage, comparison burden, quality failures and median rework-time reduction against [GOALS.md](GOALS.md). Record proceed, pivot or insufficient evidence.
-4. Obtain macOS and hosted Linux/macOS CI evidence, complete name clearance, approve a license and copyright attribution, then make the owner release decision. No license, publication, external deployment or push occurred in this run.
-5. Reproduce the local evidence from the checkout with `make test`, `make demo`, `bash bootstrap.sh` and `make package-check`. Use the [release guide](docs/RELEASE.md) for installation and artifact retention. The hosted workflow is configured separately from locally executed checks.
+Sam independently passed the local benchmark, privacy assessment, pilot kit, platform rehearsal and proposed release materials. The V1–V6 grunt and sam runtime configurations both specify GPT-6.2 Sol, medium effort. Earlier role-description prose still names the previous generation. No product scoring code, accepted fixtures or release thresholds changed. Final remediation at `77ef7ea` keeps generic and equal-feedback judges available when someone declines a preference statement; the instruction-only score stays unavailable. All 109 tests and the demo passed under a private umask on Linux with CPython 3.11.18, 3.12.12, 3.13.17 and 3.14.10. Sam independently repeated the minimum and newest runtimes and the integrated platform rehearsal. Raw source archive bytes differed. The normalized source archives and wheels reproduced byte for byte on this toolchain.
 
-If pilot evidence supports further work, prioritize abstention calibration and preference drift on fresh task groups. Local-model adapters, MCP, vision and P6 domain extensions require separately approved scope.
+| Package | Evidence and status |
+|---|---|
+| V1 / V4, `8373293` | Reproducible frozen task-group and comparison-budget scoring, cross-family screening, and physically separate blinded generic, instruction-only and equal-feedback judge requests. Refusals, missing predictions, abstentions and wrong returned predictions are distinguished. An actual local, inexpensive cloud or frontier judge has yet to be run. [Method and observed synthetic results](validation/method/RESULTS.md) |
+| V2, `41b2333` | Sensitive data inventory, local access and storage boundaries, correction and withdrawal procedures, participant notice and proposed retention periods. The owner must approve the operating environment and complete the study notice before collection. [Privacy assessment](validation/pilot/PRIVACY.md) |
+| V3, `02c9012` | Rehearsed on invented material, including five scripted slots. A frozen kit covers genuine training/held-out choices, repeat consistency, independent rubric ratings, three counterbalanced workflow conditions, effort, final quality, and individual/cohort reports with missingness. No participant was recruited. [Coordinator kit](validation/pilot/README.md) |
+| V5 / V6, `8e105ec` | Audited normalized sdist and wheel verification, native macOS verification script exercised in Linux rehearsal, CI configuration review and draft release materials. Native macOS, hosted CI, license, name clearance and publication approval remain open. [Release candidate](validation/release/release-candidate.md) |
+
+### Why release remains on hold
+
+On the 30-attempt numeric stress fixture, TasteVector got 18 of 22 directions right, covered 19 and was right on 18 of those 19. Generic rubric ranking got 21/22 and nearest neighbor got 20/22. The separate invented writing case scored 23/24 directionally but covered 14/24, below 60%. Its artificial labels are derived from the same lexical features used by the learner. A documented pair of meaningfully different proposals maps to an identical feature vector. No synthetic result measures whether real preferences are stable, whether four writing features suffice, or whether labeling costs less than the rework it saves.
+
+### Next authorized decision
+
+1. Rehearse locally from the source root with `python3 -m unittest discover -s tests -p test_validation_kit.py`. Review the notice, study contact, withdrawal/expiry dates, offline device and eligibility. Freeze the accuracy interpretation, model/rubric settings, family audit and participant roster before observing outcomes.
+2. Only after owner approval and individual opt-in, run the [participant and coordinator workflow](validation/pilot/README.md) with at least five independent participants. Aim for six to cover all six three-condition presentation orders. Keep individual preferences, profiles and assessments on the approved local setup. Report both overall and selective accuracy, coverage, comparison burden, quality failures, time savings and missingness.
+3. Run an approved offline model with recorded identifier, prompts, responses, settings and available usage/timing. For a separate hosted synthetic-only comparison, obtain owner approval of the precise inputs, provider, cost and handling first. Neither a scripted output nor a participant label can replace an actual model judgment.
+4. On an actual Mac with the build prerequisites already present, run `./validation/release/verify_macos.py` and retain the platform report. Obtain hosted matrix evidence through a separately authorized run. Record clearance and owner license/copyright decisions. No tag, push, license adoption, publication, deployment or participant collection occurred.
+5. Apply the existing [goals](GOALS.md) and document a release, pivot or hold decision. The 40-attempt row is exploratory. End-to-end generation using conventional personalized prompting is a separate experiment from reordering a fixed shortlist. Keep P6 and adapters deferred pending pilot evidence.
+
+See the [roadmap](PLANS.md), [decision log](docs/DECISIONS.md) and [verification log](harness/build-log.md) for continuity.

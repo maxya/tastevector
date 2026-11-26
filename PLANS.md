@@ -13,7 +13,7 @@ The owner accepted P0–P5 at `3611cc1`. This work reuses that implementation, i
 | V5 | Verify local installs, investigate archive reproducibility, provide a standalone macOS acceptance script and review CI | Observed native macOS and hosted matrix runs |
 | V6 | Prepare prospective public materials and decide whether the available evidence justifies release | Name clearance, license/copyright decision, acceptance of the evidence and explicit owner release approval |
 
-Grunt implements each package; Sam reviews it independently. Cross-phase fixes are rechecked against the same benchmark and synthetic workflow before integration.
+**Validation disposition:** Sam passed all six local preparation packages. V1 numerical evidence is recorded, V2 needs owner approval of the actual study setup, V3 needs independent participants, V4 needs actual model execution, V5 needs native macOS and hosted runs, and V6 needs clearance, licensing and a new release decision. The present public release recommendation is NO-GO. The [handoff](RESUME.md) and [build log](harness/build-log.md) identify commits, commands and review findings.
 
 ## Execution ledger (2026-11-26)
 
