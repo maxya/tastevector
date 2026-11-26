@@ -1,6 +1,7 @@
 """Offline source/wheel checks using only explicitly selected public source files."""
 import argparse
 from email.parser import BytesParser
+import gzip
 import hashlib
 import json
 import os
@@ -18,6 +19,8 @@ METADATA = {"PKG-INFO", "setup.cfg", "tastevector.egg-info/PKG-INFO",
             "tastevector.egg-info/SOURCES.txt", "tastevector.egg-info/dependency_links.txt",
             "tastevector.egg-info/entry_points.txt", "tastevector.egg-info/top_level.txt"}
 WHEEL_METADATA = {"METADATA", "WHEEL", "entry_points.txt", "top_level.txt", "RECORD"}
+BUILD_EPOCH = 946684800
+EXECUTABLE_SOURCES = {"bootstrap.sh", "validation/release/verify_macos.py"}
 
 
 def require(condition, message):
@@ -54,7 +57,7 @@ def copy_source(destination, paths, source_root=ROOT):
         target = destination / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(public_file(source_root, name), target)
-        target.chmod(0o755 if name == "bootstrap.sh" else 0o644)
+        target.chmod(0o755 if name in EXECUTABLE_SOURCES else 0o644)
 
 
 def sha256(path):
@@ -108,6 +111,27 @@ def inspect_source(archive, destination, selected):
     return destination / prefix
 
 
+def normalize_sdist(source, destination):
+    """Archive an audited source tree with fixed portable metadata."""
+    paths = [source, *sorted(source.rglob("*"))]
+    with destination.open("xb") as output:
+        with gzip.GzipFile(fileobj=output, filename="", mode="wb", mtime=BUILD_EPOCH) as compressed:
+            with tarfile.open(fileobj=compressed, mode="w", format=tarfile.USTAR_FORMAT) as archive:
+                for path in paths:
+                    member = tarfile.TarInfo(path.relative_to(source.parent).as_posix())
+                    member.mtime = BUILD_EPOCH
+                    if path.is_dir():
+                        member.type = tarfile.DIRTYPE
+                        member.mode = 0o755
+                        archive.addfile(member)
+                    else:
+                        relative = path.relative_to(source).as_posix()
+                        member.mode = 0o755 if relative in EXECUTABLE_SOURCES else 0o644
+                        member.size = path.stat().st_size
+                        with path.open("rb") as stream:
+                            archive.addfile(member, stream)
+
+
 def inspect_wheel(archive, selected):
     modules = {name for name in selected if name.startswith("tastevector/") and name.endswith(".py")}
     with zipfile.ZipFile(archive) as stream:
@@ -158,10 +182,13 @@ def main():
         require(not destination.exists() and destination.parent.is_dir() and
                 destination.parent.resolve() == destination.parent,
                 "Output needs a fresh directory with an existing canonical parent")
+    # The backend copies generated egg-info file modes into its wheel.
+    # Build with a known mask inside the private temporary directory.
+    os.umask(0o022)
     selected = source_paths()
     with tempfile.TemporaryDirectory(prefix="tastevector-package-") as temporary:
         work = Path(temporary).resolve()
-        environment = dict(os.environ, SOURCE_DATE_EPOCH="946684800",
+        environment = dict(os.environ, SOURCE_DATE_EPOCH=str(BUILD_EPOCH),
                            UV_CACHE_DIR=str(work / "uv-cache"), UV_NO_PROGRESS="1",
                            PIP_NO_INDEX="1", PIP_DISABLE_PIP_VERSION_CHECK="1",
                            PYTHONDONTWRITEBYTECODE="1")
@@ -181,6 +208,7 @@ def main():
         else:
             raise RuntimeError("Parent symlink source selection was accepted")
         wheels = []
+        raw_sdists = []
         sdists = []
         for index in range(2):
             source = work / f"source-{index}"
@@ -189,10 +217,19 @@ def main():
             run([sys.executable, "-m", "build", "--no-isolation", "--sdist", "--wheel",
                  "--outdir", output, source], work, environment)
             wheels.append(only_file(output, "*.whl"))
-            sdists.append(only_file(output, "*.tar.gz"))
+            raw_sdist = only_file(output, "*.tar.gz")
+            raw_sdists.append(raw_sdist)
             inspect_wheel(wheels[-1], selected)
+            source_tree = inspect_source(raw_sdist, work / f"raw-source-{index}", selected)
+            normalized = work / f"normalized-{index}"
+            normalized.mkdir()
+            sdist = normalized / raw_sdist.name
+            normalize_sdist(source_tree, sdist)
+            sdists.append(sdist)
         require(wheels[0].read_bytes() == wheels[1].read_bytes(),
                 "Repeated wheel builds differ")
+        require(sdists[0].read_bytes() == sdists[1].read_bytes(),
+                "Repeated normalized source archives differ")
         extracted = inspect_source(sdists[0], work / "unpacked", selected)
         derived = work / "derived"
         run([sys.executable, "-m", "build", "--no-isolation", "--wheel", "--outdir",
@@ -228,7 +265,8 @@ def main():
             "unlisted_synthetic_files_excluded": True,
             "parent_symlink_source_rejected": True,
             "sdist_derived_wheel_bytes_identical": True,
-            "repeated_sdist_bytes_identical": sdists[0].read_bytes() == sdists[1].read_bytes(),
+            "repeated_raw_sdist_bytes_identical": raw_sdists[0].read_bytes() == raw_sdists[1].read_bytes(),
+            "repeated_sdist_bytes_identical": True,
             "sdist_sha256": sha256(sdists[0]),
             "source_install_build_tools": "preinstalled system packages",
             "runtime_dependencies": 0,

@@ -1,5 +1,20 @@
 # Implementation roadmap
 
+## Product validation following the accepted checkpoint
+
+The owner accepted P0–P5 at `3611cc1`. This work reuses that implementation, its splits and its decision thresholds. Only synthetic data may be used in agent sessions. Collection, external inference, publication and license adoption have separate owner gates.
+
+| Phase | Local work package | Evidence required to close the product or release gate |
+|---|---|---|
+| V1 | Reproducible frozen evaluation, matched evidence budgets, related-task screening, behavioral and workflow measures | Blinded held-out participant results and baseline comparisons with denominators |
+| V2 | Trace sensitive data from collection to deletion, assess protections and prepare notice, consent and retention proposal | Owner approval for the actual operator, machine, retention period and collection procedure |
+| V3 | Rehearse the participant kit on invented writing using local files, quality checks, counterbalancing and individual/aggregate reporting | At least five independent consenting participants and observed outcomes |
+| V4 | Prepare blinded generic, explicit-instruction and matched-example model conditions and a reproducible run record | Actual authorized model execution with recorded responses and settings |
+| V5 | Verify local installs, investigate archive reproducibility, provide a standalone macOS acceptance script and review CI | Observed native macOS and hosted matrix runs |
+| V6 | Prepare prospective public materials and decide whether the available evidence justifies release | Name clearance, license/copyright decision, acceptance of the evidence and explicit owner release approval |
+
+Grunt implements each package; Sam reviews it independently. Cross-phase fixes are rechecked against the same benchmark and synthetic workflow before integration.
+
 ## Execution ledger (2026-11-26)
 
 The owner authorized local implementation through P5 and a separate release-readiness review. The main agent integrates, grunt implements and Sam independently reviews each change. Each local gate includes the full tests, synthetic demo, diff inspection and a local commit. Real participants, license adoption, hosted runs and publication have separate gates.

@@ -1,38 +1,39 @@
 # TasteVector
 
-**Teach your AI what you like once.** Experimental local personal preference evaluator for ranking candidates produced by any agent. Learn from explicit comparisons, own your data, and abstain when the evidence is weak. The model is a tiny regularized feature-based pairwise learner, not a trained foundation model or validated real-world taste predictor.
+Rank technical-writing alternatives using a preference profile you teach through local comparisons. TasteVector can show the writing features that contributed to a ranking and abstain when it has too little evidence to recommend a proposal.
 
-Repository https://github.com/maxya/tastevector. Python package and CLI executable `tastevector`.
+## Two preferences, one set of proposals
 
-## Try the synthetic demo
-
-From the project directory on Linux or macOS with Python 3.11 or newer:
+From the source directory with Python 3.11 or newer:
 
 ```sh
-make test
 make demo
-python3 -m tastevector.cli --help
 ```
 
-The demo trains two opposing profiles from invented comparisons. One ranks the brief proposal first and one prefers the elaborate proposal. It also prints a next comparison and a grouped evaluation. The results demonstrate the mechanics on synthetic data. Participant accuracy and time savings are still unmeasured.
+The demo fits two profiles from invented feedback and gives both the same unseen alternatives.
 
-## Teach a local writing profile
+| Synthetic comparison history | First-ranked proposal |
+|---|---|
+| Favors concise proposals | `brief` |
+| Favors elaborate proposals | `elaborate` |
 
-In a trusted terminal, these commands start a session using three invented technical proposals. The temporary directory holds the numeric dataset and private teaching store. Run the commands from the checkout in the same shell.
+The example demonstrates the ranking mechanics. Human preference accuracy and time savings are still unmeasured. For installation, a comparison session, and cleanup, follow the [quick-start tutorial](validation/release/quickstart.md).
 
-```sh
-work=$(mktemp -d)
-work=$(cd "$work" && pwd -P)
-python3 -m tastevector.cli extract --manifest examples/writing.json --out "$work/candidates.json"
-python3 -m tastevector.cli ingest --store "$work/store" --data "$work/candidates.json" --manifest examples/writing.json
-python3 -m tastevector.cli compare --store "$work/store" --task synthetic-cache-proposal --manifest examples/writing.json --consent
-python3 -m tastevector.cli rebuild --store "$work/store"
-python3 -m tastevector.cli rank --store "$work/store" --data "$work/candidates.json" --task synthetic-cache-proposal --explain
-```
+## What you can do
 
-With feedback from just one task, ranking abstains with `insufficient_feedback`. Each score is a relative utility. A separate host or human must check whether a proposal meets its technical requirements. The session stores numeric features, content digests and explicit feedback. Input manifests, exports and backups remain under the owner's control. Use only synthetic inputs in cloud-connected agent sessions.
+- Extract four interpretable writing features and compare two proposals for the same task in your terminal.
+- Choose A or B, record a tie, or skip a pair. Inspect, correct, or delete feedback and rebuild the profile.
+- Rank another task within the same rubric. Review relative scores, abstention reasons, and optional feature contributions.
+- Move a private profile through explicit local export and import. Follow the [teaching guide](docs/IMPLEMENTATION.md) for formats and commands.
 
-Install the local CLI and verify the distribution using the [release guide](docs/RELEASE.md). The [teaching guide](docs/IMPLEMENTATION.md) covers review, correction, deletion and profile interchange. See the [writing rubric](docs/WRITING-RUBRIC.md) for feature anchors and the [evaluation protocol](docs/EVALUATION.md) for pilot requirements.
+The writing extractor uses a deterministic English-language rubric. TasteVector learns which measured characteristics you tend to prefer. Verify task requirements and quality independently. [Writing rubric](docs/WRITING-RUBRIC.md)
 
-## Continue with Codex
-Read [RESUME.md](RESUME.md), [AGENTS.md](AGENTS.md), [GOALS.md](GOALS.md), [PLANS.md](PLANS.md), and [PROMPTS.md](PROMPTS.md). The docs folder includes full MVP requirements, architecture, security, evaluation, research and implementation guide. See PLANS.md and RESUME.md for the next phase. The owner approved the TasteVector identity. License approval remains pending before publication.
+## Install and run locally
+
+TasteVector has no runtime dependencies beyond Python's standard library. Local installation and workflow checks have passed on Linux x86-64. macOS verification and the hosted release checks are pending. [Installation and verified platforms](docs/RELEASE.md)
+
+The CLI runs offline. Candidate IDs, feedback and learned weights can reveal preferences. Use a trusted terminal and store the files outside Git and shared folders. Deleting managed state leaves detached exports and backups under your control. [Privacy model](docs/SECURITY.md)
+
+## Project status
+
+Experimental release candidate at [maxya/tastevector](https://github.com/maxya/tastevector). Independent human validation, name clearance, licensing and owner publication approval are pending. Build evidence and current gates are in the [handoff](RESUME.md) and [roadmap](PLANS.md).

@@ -56,3 +56,6 @@ include tests/test_hardening.py
 include tests/test_lifecycle.py
 include tests/test_pilot.py
 include tests/test_portability.py
+include validation/release/quickstart.md
+include validation/release/release-candidate.md
+include validation/release/verify_macos.py
