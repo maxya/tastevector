@@ -2,7 +2,10 @@
 import argparse
 import getpass
 import json
+from itertools import zip_longest
+import shutil
 import sys
+import textwrap
 import warnings
 
 from . import __version__, crossover, pilot
@@ -120,6 +123,27 @@ def parser():
     return root
 
 
+def format_comparison(comparison, columns):
+    """Place ASCII text in two columns when the terminal is wide enough."""
+    blocks = []
+    for label, candidate_id in zip(("A", "B"), comparison["order"]):
+        text = comparison["texts"].get(
+            candidate_id, "Precomputed candidate. Review its original writing before choosing.")
+        blocks.append(f"{label} [{candidate_id}]\n{text}")
+    if columns < 100 or any(not block.isascii() for block in blocks):
+        return "\n\n".join(blocks)
+    width = (min(columns, 240) - 3) // 2
+    wrapped = []
+    for block in blocks:
+        lines = []
+        for paragraph in block.expandtabs(4).split("\n"):
+            lines.extend(textwrap.wrap(paragraph, width=width, replace_whitespace=False,
+                                       break_on_hyphens=False) or [""])
+        wrapped.append(lines)
+    return "\n".join(f"{left:<{width}} | {right}".rstrip()
+                     for left, right in zip_longest(*wrapped, fillvalue=""))
+
+
 def compare(store, args):
     require(args.consent, "explicit_consent_required")
     require(1 <= args.limit <= 30, "comparison_session_limit")
@@ -132,12 +156,8 @@ def compare(store, args):
             print("No unvoted pairs remain for this task.")
             break
         print("Choose the writing you prefer. Enter A, B, tie, skip, or q to finish.")
-        for label, candidate_id in zip(("A", "B"), comparison["order"]):
-            print(f"\n{label} [{candidate_id}]")
-            if candidate_id in comparison["texts"]:
-                print(comparison["texts"][candidate_id])
-            else:
-                print("Precomputed candidate. Review its original writing before choosing.")
+        columns = shutil.get_terminal_size(fallback=(80, 24)).columns
+        print("\n" + format_comparison(comparison, columns))
         while True:
             try:
                 choice = input("\nChoice: ").strip().lower()

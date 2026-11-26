@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from tastevector.cli import main
+from tastevector.cli import format_comparison, main
 from tastevector.core import Invalid, load, train
 from tastevector.lifecycle import Store, validate_state
 
@@ -332,3 +332,29 @@ class TestLifecycle(unittest.TestCase):
         with self.assertRaisesRegex(Invalid, "export_dataset_size_limit"):
             store.export(destination, "dataset", confirm=True)
         self.assertFalse(destination.exists())
+
+    def test_wide_terminal_formats_separate_wrapped_columns(self):
+        comparison = {"order": ["right-id", "left-id"],
+                      "texts": {"right-id": "Right proposal " + "longtoken" * 30,
+                                "left-id": "Left proposal.\n- Keep this item."}}
+        rendered = format_comparison(comparison, 120)
+        lines = rendered.splitlines()
+        self.assertEqual([part.strip() for part in lines[0].split(" | ")],
+                         ["A [right-id]", "B [left-id]"])
+        self.assertTrue(all(len(line) <= 120 for line in lines))
+        left = " ".join(line.split(" | ")[0].strip() for line in lines)
+        right = " ".join(line.split(" | ", 1)[1] if " | " in line else "" for line in lines)
+        self.assertIn("Right proposal", left)
+        self.assertNotIn("Left proposal", left)
+        self.assertIn("Left proposal.", right)
+        self.assertNotIn("Right proposal", right)
+        self.assertIn("- Keep this item.", right)
+
+    def test_narrow_and_complex_width_comparisons_stay_labeled(self):
+        comparison = {"order": ["first", "second"],
+                      "texts": {"first": "Short first proposal.", "second": "Short second proposal."}}
+        stacked = format_comparison(comparison, 80)
+        self.assertEqual(stacked, "A [first]\nShort first proposal.\n\nB [second]\nShort second proposal.")
+        comparison["texts"]["first"] = "Proposal with a wide character 界."
+        self.assertEqual(format_comparison(comparison, 120),
+                         "A [first]\nProposal with a wide character 界.\n\nB [second]\nShort second proposal.")

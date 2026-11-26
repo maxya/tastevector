@@ -1,31 +1,43 @@
 # RESUME — TasteVector
 
-**As of 2026-11-26.** TasteVector is the local Python package and CLI. The canonical repository is https://github.com/maxya/tastevector on branch `main`. Local implementation through the approved MVP is authorized.
+**Release decision on 2026-11-26: hold.** The local Python package and executable are both named `tastevector`. The canonical checkout is on `main` at [maxya/tastevector](https://github.com/maxya/tastevector). The local engineering roadmap through P5 is implemented. Public release depends on the remaining human, platform and owner gates below.
 
-## Vision and decision
-Portable local personal judgment, learned from explicit comparisons and used to rank candidate artifacts from any agent. Scope: writing variants, not universal preferences. Algorithm (feature-based pairwise learning) is established; the product/UX/interoperability hypothesis needs real validation. Recent research warns that reward ranking does not guarantee downstream user benefit; compare prompt-based personalization and measure rework. The owner approved the TasteVector identity in ADR-006. License approval remains pending.
+## What works
 
-## Implemented / tested
-- Phase 0.1 moved the Python package, metadata, CLI and project docs to TasteVector. Local `origin` resolves to `https://github.com/maxya/tastevector` for fetch and push. No obsolete name in repository paths or content. Tests, bootstrap, byte-for-byte demo comparison, offline wheel installation and Sam review passed on Linux / Python 3.14.10. See `harness/build-log.md`.
-- P1 added Draft 7 schemas, versioned algorithm settings and input digests in profile v2, v1 profile compatibility, and independent numerical and grouped-holdout tests. All 27 tests and the bootstrap passed on Linux / Python 3.14.10. See `harness/build-log.md`.
-- Python 3.11+ stdlib CLI `train`, `rank`, `next`, `evaluate`. Strict dataset/profile validation, feature-based regularized pairwise logistic learner, scope and same-task checks, tie/skip handling, range/margin/support abstention, unvoted pair selection, leave-one-task-out metrics.
-- Synthetic feedback sets for opposing profiles and unseen candidates; no text extraction or model calls. `bash bootstrap.sh` on Linux / Python 3.13.5 passed 15 unit test methods and demo. Opposing profiles prefer brief vs elaborate. Toy held-out 18/18 at full coverage is only a mechanical smoke test on repeated synthetic patterns, NOT real-user accuracy. See `harness/phase-00-verification.txt`.
-- Docs, editable diagrams, CI config, test gates, Codex prompts. Actual macOS/CI runs not performed.
+- A bounded, deterministic extractor turns English technical proposals into four versioned numeric writing features. Anchored instructions, a blank blinded rating template and an agreement report support independent assessment.
+- The terminal teaching workflow binds text to candidate snapshots, records explicit A/B/tie/skip choices within a task, randomizes sides and records consent and provenance. The owner can inspect, correct, delete, rebuild, rank and export. One locked atomic state update invalidates the managed profile on changes.
+- The regularized pairwise learner ranks within a scope and rubric. It reports relative scores, optional feature contributions and reasons for abstention. Dataset v1 and profile v1/v2 interoperate. Profile exports and imports are detached private copies.
+- Frozen group splits, randomized and low-margin learning curves, rubric and nearest-neighbor baselines, blinded prompt prediction imports, task-group bootstrap intervals and paired crossover reports support local evaluation. Human ratings, model outputs and workflow outcomes must be supplied independently.
+- The Python runtime uses the standard library. It has no network adapter, model download, database service or telemetry. Package checks exercise the wheel and source installation outside the checkout.
 
-## Current checkpoint
+## Engineering record
 
-The supplied source through P1 is tracked in `3304d72`. Its 27 tests and demo passed again from a clean archive. Sam independently built and installed the wheel and exercised all four original CLI commands. The sdist lacked the fixtures and scripts required for reproduction, a P5 packaging item.
+| Phase | Commit | Independent reviewer result |
+|---|---|---|
+| P0–P1 supplied foundation | `3304d72` | Sam passed with a packaging observation. P5 resolved the missing sdist fixtures and docs. |
+| P2 teaching and retention | `7753bfb` | PASS after fixes for checkout-root storage and export/import size compatibility. |
+| P3 writing extraction | `c5c2b31` | PASS for local engineering and repeatability. Independent human rubric agreement remains open. |
+| P4 pilot tooling | `3e8befc` | PASS WITH NONBLOCKING OBSERVATIONS. Canonical prompt validation was repaired, task-group uncertainty added and the per-pair blinding protocol clarified. |
+| P5 local release work | `06f6dff` | PASS after correction-reason entry was made to fail closed on terminal echo-control failure. |
 
-P2 adds an owner-only local store with candidate snapshot binding, explicit terminal comparisons, consent and randomized presentation, inspection, correction, deletion, deterministic rebuild, managed ranking and explicit export. Portable exports, original inputs and backups require owner-managed deletion.
+The main agent integrated the work. The available configured grunt and sam roles used GPT-6.1 Sol. The implementation and independent review ran as separate agents. Per-phase commands, results and remediation are in [the build log](harness/build-log.md). [PLANS.md](PLANS.md) is the phase ledger.
 
-Sam passed P2 after verifying checkout-root rejection and an export/load roundtrip near the dataset limit. All 47 tests and the demo passed. P2 commit `7753bfb`.
+## Verification
 
-P3 adds local technical-writing extraction, a frozen anchored rubric, blank snapshot-bound ratings templates and an agreement report with missing-rating denominators. Sam passed the local engineering gate including a PTY workflow and byte-identical extractions. Integration passed 58 tests and the synthetic demo. No human agreement has been measured. P3 commit `c5c2b31`.
+Sam’s final whole-project verdict is **PASS for local engineering, BLOCKED for public release**. Requirements TE-01 through TE-05 passed local verification. TE-06 still needs independent human rubric agreement. TE-07 still needs an actual pilot and a workflow-benefit decision. TE-08 passed local CLI and package verification. Hosted execution, macOS and owner release gates are open. No material engineering finding remained after re-review.
 
-P4 implements task-partitioned pilot replay, four baseline comparisons including an external prompt-prediction import, task-group bootstrap intervals and a randomized crossover plan/report. Sam passed local engineering with a protocol wording observation. The guide now identifies the batch as a coordinator bundle and specifies one randomized blinded request per pair. All 82 tests and demo passed. No participant or model results were collected. P4 commit `3e8befc`.
+The final suite passed **96 tests** and the demo on Linux x86-64 with CPython **3.11.18, 3.12.12, 3.13.17 and 3.14.10**. Sam independently repeated the minimum and newest runtimes. Grunt exercised the installed owner workflow with 12 invented proposals across three tasks, saved 16 comparisons, checked stale-profile rejection and contributions, imported an exported profile, and verified single and complete deletion. The final integration added wrapped side-by-side terminal presentation with labeled fallbacks; Sam verified 120-column, 80-column and Unicode paths through an actual PTY.
 
-P5 adds complete v1/v2 profile import, opt-in per-feature rank explanations, hidden correction-reason entry and an offline audited source/wheel build. Sam passed the local gate after grunt fixed hidden-input fallback. The final P5 tree passed 94 tests and installed acceptance. Repeated wheel builds and the wheel built from the sdist matched byte for byte. Raw sdists differed. Next is the independent whole-project release-readiness audit.
+The audited release check passed from the selected source files, including extracted-sdist tests and installations from source and wheel. Both uv and pip offline installation paths were exercised. The repeated wheel and the wheel derived from the sdist matched SHA-256 `78fe4b80201d19017f6fc32de2535af3c3722c03f6bd01c4a0dd6894e409be94`. Repeated source archive bytes differed; their selected payload was checked against the source. All 57 tracked files matched the release manifest, and targeted name and credential-pattern scans found no matches. These checks provide engineering evidence, with a dedicated real-data privacy review still outstanding.
 
-## Continuation
+The toy six-task comparison yields 18/18 decisive predictions with full coverage. The separate harder four-task fixture yielded 8/12 correct, 5/12 covered and 2/5 correct among covered comparisons. These fixtures test ranking mechanics and failure handling. No participant result, measured workflow saving or calibrated confidence estimate exists.
 
-Follow the execution ledger in [PLANS.md](PLANS.md) and the command evidence in [the build log](harness/build-log.md). Use only invented fixtures in agent sessions. Human rubric ratings, a consented pilot, security/privacy clearance for real data, macOS and hosted CI, name clearance, licensing and owner release approval are outstanding.
+## Continue from this checkpoint
+
+1. Confirm a trusted isolated local environment, complete the security/privacy review for the intended pilot and agree on consent, retention, withdrawal and export handling. Keep private data outside Git and outside cloud-connected agent sessions. Logical deletion covers the managed store. The owner controls detached copies, terminal logs and backups.
+2. Collect independent blinded rubric scores using the [rubric protocol](docs/WRITING-RUBRIC.md). Inspect feature agreement and decide whether to freeze this rubric for a real pilot.
+3. With at least five consenting participants, run the [frozen pilot](docs/PILOT-CLI.md) and [fresh-task crossover](docs/CROSSOVER.md) as specified in [the evaluation protocol](docs/EVALUATION.md). Measure the actual explicit-prompt baseline. Resolve the distinction between overall and selective accuracy before viewing outcomes. Check accuracy, coverage, comparison burden, quality failures and median rework-time reduction against [GOALS.md](GOALS.md). Record proceed, pivot or insufficient evidence.
+4. Obtain macOS and hosted Linux/macOS CI evidence, complete name clearance, approve a license and copyright attribution, then make the owner release decision. No license, publication, external deployment or push occurred in this run.
+5. Reproduce the local evidence from the checkout with `make test`, `make demo`, `bash bootstrap.sh` and `make package-check`. Use the [release guide](docs/RELEASE.md) for installation and artifact retention. The hosted workflow is configured separately from locally executed checks.
+
+If pilot evidence supports further work, prioritize abstention calibration and preference drift on fresh task groups. Local-model adapters, MCP, vision and P6 domain extensions require separately approved scope.
