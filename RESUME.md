@@ -2,6 +2,18 @@
 
 **Public release recommendation on 2026-11-26: NO-GO.** The local Python package and executable are both named `tastevector`. The canonical checkout is on `main` at [maxya/tastevector](https://github.com/maxya/tastevector). The local engineering roadmap through P5 is implemented. Public release depends on the remaining human, platform and owner gates below.
 
+## Current decision after representation reassessment
+
+**Retain the current implementation as a writing-style baseline and revise the broader personalization hypothesis.** The accepted engineering checkpoint is `57df6ad`. The next action is the [first private owner session](validation/reassessment/OWNER.md) using invented candidates and genuine choices on the owner's device. Read the unseen drafts and make a choice before inspecting scores. Keep this rehearsal separate from the formal pilot. Anyone familiar with the materials should disclose that exposure before being considered for the blinded pilot.
+
+- [Frozen failure analysis](validation/reassessment/FAILURES.md). Numeric training and test tasks contain identical feature differences with opposite choices. All four held-out tasks share one context sign. At 30 requests all three withheld directions were wrong, yet the model still issued one wrong recommendation. At 40 it withheld five correct directions and one wrong direction. No writing extractor runs in this numeric fixture.
+- [Isolated experiment](validation/reassessment/EXPERIMENT.md). Freeze commit `018b3e3` precedes scoring. At 12 comparisons the four lexical features returned two correct choices out of six subjective pairs and tied on four. A hand-specified recommendation attribute and context interaction returned five correct choices and missed a paraphrase. Oracle annotations resolved all six. No accuracy or labor benefit has been measured with people.
+- [Architecture comparison and decision branches](validation/reassessment/ARCHITECTURE.md). If substantive differences recur, seek owner approval to compare a directly stated rule against learning a small number of explicit, context-aware attributes. Investigate paraphrases, unknowns and correctness as separate outcomes. Evidence of benefit over the simpler rule on new tasks would justify considering a production proposal.
+
+Independent review of research commit `942e02b`: Sam passed failure analysis, architecture and the owner guide, and passed the experiment with its recorded orientation deviation. Sam independently fitted the original objective and checked both experiment budgets, reran the terminal walkthrough, and confirmed 109 tests and the demo passed. Every contextual target in the exploratory fixture appeared first. Always picking the first candidate would score 4/6 overall. Interpret the richer representation's result in light of that imbalance and the supplied context rule.
+
+No approval for architectural changes, participant recruitment or providers follows from this work. The following P0–P5 and V1–V6 sections preserve earlier engineering and release gates.
+
 ## What works
 
 - A bounded, deterministic extractor turns English technical proposals into four versioned numeric writing features. Anchored instructions, a blank blinded rating template and an agreement report support independent assessment.
@@ -47,7 +59,7 @@ Sam independently passed the local benchmark, privacy assessment, pilot kit, pla
 
 On the 30-attempt numeric stress fixture, TasteVector got 18 of 22 directions right, covered 19 and was right on 18 of those 19. Generic rubric ranking got 21/22 and nearest neighbor got 20/22. The separate invented writing case scored 23/24 directionally but covered 14/24, below 60%. Its artificial labels are derived from the same lexical features used by the learner. A documented pair of meaningfully different proposals maps to an identical feature vector. No synthetic result measures whether real preferences are stable, whether four writing features suffice, or whether labeling costs less than the rework it saves.
 
-### Next authorized decision
+### Existing formal-pilot and release gates
 
 1. Rehearse locally from the source root with `python3 -m unittest discover -s tests -p test_validation_kit.py`. Review the notice, study contact, withdrawal/expiry dates, offline device and eligibility. Freeze the accuracy interpretation, model/rubric settings, family audit and participant roster before observing outcomes.
 2. Only after owner approval and individual opt-in, run the [participant and coordinator workflow](validation/pilot/README.md) with at least five independent participants. Aim for six to cover all six three-condition presentation orders. Keep individual preferences, profiles and assessments on the approved local setup. Report both overall and selective accuracy, coverage, comparison burden, quality failures, time savings and missingness.
