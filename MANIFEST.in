@@ -4,6 +4,7 @@ include .gitignore
 include AGENTS.md
 include BOOTSTRAP.md
 include GOALS.md
+include LICENSE
 include LICENSE-NOTES.md
 include MANIFEST.in
 include Makefile

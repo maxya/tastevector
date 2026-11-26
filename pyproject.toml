@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,6 +7,8 @@ name = "tastevector"
 version = "0.0.1"
 description = "Local-first experimental reference implementation"
 requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = []
 
 [project.scripts]
@@ -14,7 +16,6 @@ tastevector = "tastevector.cli:main"
 
 [tool.setuptools]
 include-package-data = false
-license-files = []
 
 [tool.setuptools.packages.find]
 include = ["tastevector*"]

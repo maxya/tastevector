@@ -30,7 +30,8 @@ For an offline installation from a reviewed wheel, use `python -m pip install --
 
 ## Decisions and release checklist
 
-- [ ] Approve or reject the proposed Apache-2.0 license. Confirm the holder and attribution, including provenance for code, documentation and samples. Review build-tool obligations. Apply the approved license text and metadata only after that decision. [License notes](../../LICENSE-NOTES.md)
+- [x] Adopt the owner-approved [MIT License](../../LICENSE) and declare it in package metadata.
+- [ ] Review provenance and third-party notices for code, documentation, samples and redistributed components in the final candidate. [License notes](../../LICENSE-NOTES.md)
 - [ ] Decide intended distribution jurisdictions and goods or services. Check identical and confusingly similar names in applicable trademark and business registries, relevant software packages and repositories, and common-law uses. Record the date, databases, queries and results. A package lookup recorded in 2026 is historical and is insufficient for clearance. Assign responsibility for resolving confusing matches and obtain owner clearance before release. [Name decision history](../../LICENSE-NOTES.md)
 - [ ] Approve the participant privacy notice, retention and withdrawal procedures. Obtain opt-in before collection, then assess agreement against independently collected human rubric ratings.
 - [ ] Review five or more consented participant outcomes, actual matched baselines, and crossover evidence against the predeclared goals. Document a release, revision, or stop decision. [Pilot targets](../../GOALS.md)

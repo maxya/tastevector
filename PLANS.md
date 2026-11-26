@@ -2,7 +2,7 @@
 
 ## Product validation following the accepted checkpoint
 
-The owner accepted P0–P5 at `3611cc1`. This work reuses that implementation, its splits and its decision thresholds. Only synthetic data may be used in agent sessions. Collection, external inference, publication and license adoption have separate owner gates.
+The owner accepted P0–P5 at `3611cc1`. This work reuses that implementation, its splits and its decision thresholds. Only synthetic data may be used in agent sessions. The owner selected MIT. Collection, external inference and publication have separate owner gates.
 
 | Phase | Local work package | Evidence required to close the product or release gate |
 |---|---|---|
@@ -11,13 +11,13 @@ The owner accepted P0–P5 at `3611cc1`. This work reuses that implementation, i
 | V3 | Rehearse the participant kit on invented writing using local files, quality checks, counterbalancing and individual/aggregate reporting | At least five independent consenting participants and observed outcomes |
 | V4 | Prepare blinded generic, explicit-instruction and matched-example model conditions and a reproducible run record | Actual authorized model execution with recorded responses and settings |
 | V5 | Verify local installs, investigate archive reproducibility, provide a standalone macOS acceptance script and review CI | Observed native macOS and hosted matrix runs |
-| V6 | Prepare prospective public materials and decide whether the available evidence justifies release | Name clearance, license/copyright decision, acceptance of the evidence and explicit owner release approval |
+| V6 | Prepare prospective public materials and decide whether the available evidence justifies release | Name clearance, verification of the MIT notice, acceptance of the evidence and explicit owner release approval |
 
-**Validation disposition:** Sam passed all six local preparation packages. V1 numerical evidence is recorded, V2 needs owner approval of the actual study setup, V3 needs independent participants, V4 needs actual model execution, V5 needs native macOS and hosted runs, and V6 needs clearance, licensing and a new release decision. The present public release recommendation is NO-GO. The [handoff](RESUME.md) and [build log](harness/build-log.md) identify commits, commands and review findings.
+**Validation disposition:** Sam passed all six local preparation packages. V1 numerical evidence is recorded, V2 needs owner approval of the actual study setup, V3 needs independent participants, V4 needs actual model execution, V5 needs native macOS and hosted runs, and V6 needs name clearance and a new release decision. The present public release recommendation is NO-GO. The [handoff](RESUME.md) and [build log](harness/build-log.md) identify commits, commands and review findings.
 
 ## Execution ledger (2026-11-26)
 
-The owner authorized local implementation through P5 and a separate release-readiness review. The main agent integrates, grunt implements and Sam independently reviews each change. Each local gate includes the full tests, synthetic demo, diff inspection and a local commit. Real participants, license adoption, hosted runs and publication have separate gates.
+The owner authorized local implementation through P5 and a separate release-readiness review. The main agent integrates, grunt implements and Sam independently reviews each change. Each local gate includes the full tests, synthetic demo, diff inspection and a local commit. Real participants, hosted runs and publication have separate gates.
 
 | Phase | Implementation package and acceptance evidence | Dependency / status |
 |---|---|---|
@@ -25,7 +25,7 @@ The owner authorized local implementation through P5 and a separate release-read
 | P2 | Implement compare, inspect, correct, forget, rebuild and explicit export in the CLI and private store. Exercise owner permissions, consent, provenance, interrupted updates and stale profile handling with synthetic fixtures. | Accepted locally, Sam PASS, 47 tests |
 | P3 | Connect a bounded offline writing extractor to the teaching workflow, document feature anchors, exercise stable snapshots, deterministic scores and independent human agreement measurement. | Local engineering PASS, 58 tests. Human agreement and practical validity pending. |
 | P4 | Provide frozen group partitions, identical held-out pairs across baselines, budgeted active/random learning curves and a counterbalanced crossover protocol with outcome reporting. Test the mechanics on invented data. | Local engineering passed with observations, 82 tests. Participant evidence, agreed retention and an actual model baseline are outstanding. |
-| P5 | Verify the CLI, local profile interchange and clean source/wheel installation, document limitations, run synthetic demo and release checks. | Local engineering PASS. Hosted matrix, name clearance, license and owner release approval remain outstanding. |
+| P5 | Verify the CLI, local profile interchange and clean source/wheel installation, document limitations, run synthetic demo and release checks. | Local engineering PASS. Hosted matrix, name clearance and owner release approval remain outstanding. |
 | Final | Independent whole-project review, installed CLI workflows, negative tests and privacy checks, review Git contents and reconcile each MVP requirement against evidence. | Final independent local PASS, 96 tests on four Linux Python versions. Public release BLOCKED on outstanding external gates. |
 
 Proposed 5–8 weeks part-time for a focused 0.1 if gates pass. Phase 0 is supplied. Phase 0.1 verifies the canonical project identity before development resumes. Keep scope to technical writing until actual usefulness is established.
@@ -38,7 +38,7 @@ Proposed 5–8 weeks part-time for a focused 0.1 if gates pass. Phase 0 is suppl
 | P2 Teach loop (accepted locally) | Local terminal compare UI, explicit feedback storage, stable task grouping and snapshot IDs, correction/delete/rebuild/export, permissions and provenance; no remote calls | Owner can teach, inspect, correct/delete and rebuild; tie/skip retained; stale profiles invalidated; tests |
 | P3 Extractor (local engineering passed; human gate open) | Anchor rubric, deterministic writing features, optional local LLM, extractor version, reproducibility and quality check; no fallback | Human rubric agreement and repeatability measured; data not sent to external endpoint; no arbitrary tool use |
 | P4 Pilot (tooling verified; participants pending) | Freeze group splits, random/prompt/generic/nearest baselines; learning curves, active vs random comparisons, crossover rework/time | GOALS.md targets or documented pivot; consent and privacy gates. No fabricated users/results. |
-| P5 Public release (local packaging verified; release on hold) | Name clearance, license decision, UX polish, local CLI contract, import/export, optional local adapter only if needed, docs and synthetic demo | Clean macOS/Linux CI, review, license, private data scan, reproducible evidence, owner release approval |
+| P5 Public release (local packaging verified; release on hold) | Name clearance, MIT license inclusion, UX polish, local CLI contract, import/export, optional local adapter only if needed, docs and synthetic demo | Clean macOS/Linux CI, review, license, private data scan, reproducible evidence, owner release approval |
 | P6 Later (separate approval) | Vision rubric, domain-specific profile packs, learned extractor calibration, safe opt-in MCP ID/score, alternative models | Each new scope validated; no centralized user profile store or default sharing |
 
 ## Integration order

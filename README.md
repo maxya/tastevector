@@ -36,4 +36,8 @@ The CLI runs offline. Candidate IDs, feedback and learned weights can reveal pre
 
 ## Project status
 
-Experimental release candidate at [maxya/tastevector](https://github.com/maxya/tastevector). Independent human validation, name clearance, licensing and owner publication approval are pending. Build evidence and current gates are in the [handoff](RESUME.md) and [roadmap](PLANS.md).
+Experimental release candidate at [maxya/tastevector](https://github.com/maxya/tastevector). Independent human validation, name clearance and owner publication approval are pending. Build evidence and current gates are in the [handoff](RESUME.md) and [roadmap](PLANS.md).
+
+## License
+
+TasteVector is licensed under the [MIT License](LICENSE).

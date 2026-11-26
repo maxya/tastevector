@@ -107,7 +107,7 @@ Each subcommand's `--help` describes its operation and options. `--version` repo
 
 ## P5 release gates
 
-The TasteVector identity is owner-approved. License adoption and publication require separate owner approval. A public release also requires platform checks and pilot evidence.
+The TasteVector identity is owner-approved. The owner selected the [MIT License](../LICENSE). Publication requires separate owner approval. A public release also requires platform checks and pilot evidence.
 
 ## Codex workflow reference
 

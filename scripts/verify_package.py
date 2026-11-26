@@ -15,10 +15,13 @@ import venv
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
+LICENSE_FILE = "LICENSE"
+WHEEL_LICENSE_FILE = f"licenses/{LICENSE_FILE}"
 METADATA = {"PKG-INFO", "setup.cfg", "tastevector.egg-info/PKG-INFO",
             "tastevector.egg-info/SOURCES.txt", "tastevector.egg-info/dependency_links.txt",
             "tastevector.egg-info/entry_points.txt", "tastevector.egg-info/top_level.txt"}
-WHEEL_METADATA = {"METADATA", "WHEEL", "entry_points.txt", "top_level.txt", "RECORD"}
+WHEEL_METADATA = {"METADATA", "WHEEL", "entry_points.txt", "top_level.txt", "RECORD",
+                  WHEEL_LICENSE_FILE}
 BUILD_EPOCH = 946684800
 EXECUTABLE_SOURCES = {"bootstrap.sh", "validation/release/verify_macos.py"}
 
@@ -48,6 +51,7 @@ def source_paths():
         require(name not in paths, "Manifest has duplicate paths")
         public_file(ROOT, name)
         paths.append(name)
+    require(LICENSE_FILE in paths, "Manifest must include the license file")
     return paths
 
 
@@ -78,6 +82,13 @@ def only_file(directory, pattern):
     return paths[0]
 
 
+def require_license_metadata(metadata, distribution):
+    require(metadata.get_all("License-Expression") == ["MIT"],
+            f"Expected one MIT SPDX license expression in {distribution}")
+    require(metadata.get_all("License-File") == [LICENSE_FILE],
+            f"Expected one {LICENSE_FILE} reference in {distribution}")
+
+
 def inspect_source(archive, destination, selected):
     with tarfile.open(archive) as stream:
         members = stream.getmembers()
@@ -99,6 +110,10 @@ def inspect_source(archive, destination, selected):
         for name in selected:
             require(stream.extractfile(files[name]).read() == (ROOT / name).read_bytes(),
                     f"Source archive content differs: {name}")
+        for name in ("PKG-INFO", "tastevector.egg-info/PKG-INFO"):
+            require(name in files, f"Source archive omitted {name}")
+            metadata = BytesParser().parsebytes(stream.extractfile(files[name]).read())
+            require_license_metadata(metadata, f"source archive {name}")
         # Every path and member type has been checked before local extraction.
         for member in members:
             target = destination / member.name
@@ -137,21 +152,28 @@ def inspect_wheel(archive, selected):
     with zipfile.ZipFile(archive) as stream:
         found = set()
         require(len(set(stream.namelist())) == len(stream.namelist()), "Duplicate wheel path")
+        metadata_paths = [name for name in stream.namelist() if name.endswith(".dist-info/METADATA")]
+        require(len(metadata_paths) == 1, "Expected one wheel metadata record")
+        metadata_directory = metadata_paths[0].removesuffix("/METADATA")
+        require(metadata_directory.startswith("tastevector-") and "/" not in metadata_directory,
+                "Unexpected wheel metadata directory")
         for name in stream.namelist():
-            parts = Path(name).parts
             if name in modules:
                 require(stream.read(name) == (ROOT / name).read_bytes(), "Wheel module differs")
                 found.add(name)
             else:
-                require(len(parts) == 2 and parts[0].startswith("tastevector-") and
-                        parts[0].endswith(".dist-info") and parts[1] in WHEEL_METADATA,
+                directory, _, relative = name.partition("/")
+                require(directory == metadata_directory and relative in WHEEL_METADATA,
                         f"Unexpected wheel file: {name}")
         require(found == modules, "Wheel omitted a runtime module")
-        metadata_paths = [name for name in stream.namelist() if name.endswith(".dist-info/METADATA")]
-        require(len(metadata_paths) == 1, "Expected one wheel metadata record")
         metadata = BytesParser().parsebytes(stream.read(metadata_paths[0]))
         require(metadata.get_all("Requires-Dist") is None, "Unexpected runtime dependency")
         require(metadata["Name"] == "tastevector", "Unexpected wheel identity")
+        require_license_metadata(metadata, "wheel metadata")
+        license_path = f"{metadata_directory}/{WHEEL_LICENSE_FILE}"
+        require(license_path in stream.namelist(), "Wheel omitted the license file")
+        require(stream.read(license_path) == (ROOT / LICENSE_FILE).read_bytes(),
+                "Wheel license content differs")
 
 
 def install_and_check(work, source, wheel, environment):
