@@ -79,6 +79,32 @@ The ratings template binds the exact manifest digest and randomizes its candidat
 
 The [pilot CLI guide](PILOT-CLI.md) describes the frozen task split, replay budgets and baseline prediction files. The [crossover guide](CROSSOVER.md) covers randomized fresh-task assignments and paired analysis. Follow the [evaluation protocol](EVALUATION.md) for consent, separate hard-quality checks, labeling and interpretation. Operator-supplied assertions cannot establish consent, authorship or independence. The project has no participant results.
 
+## P5 profile interchange and ranking explanations
+
+`import-profile` accepts an explicit existing profile v1 or v2 file and copies it to an exclusive private destination. The source must be owned by the current user, a regular file with mode 0600 and one hard link. Symlinks are rejected. Strict JSON parsing and whole-profile validation check the version, exact keys, scope/rubric identifiers, ordered feature names, numeric bounds, ranges, counts and v2 algorithm/provenance fields before creating output. The destination has mode 0600. Existing destinations are preserved. The profile's version and data are retained.
+
+```sh
+python3 -m tastevector.cli export --store /absolute/private-parent/writing --kind profile --out /absolute/private-parent/exported-profile.json --confirm
+python3 -m tastevector.cli import-profile --profile /absolute/private-parent/exported-profile.json --out /absolute/private-parent/imported-profile.json
+python3 -m tastevector.cli rank --profile /absolute/private-parent/imported-profile.json --data unseen.json --task unseen-task
+python3 -m tastevector.cli rank --profile /absolute/private-parent/imported-profile.json --data unseen.json --task unseen-task --explain
+python3 -m tastevector.cli --version
+```
+
+Imported profiles are detached owner-managed snapshots. Import creates a separate profile file, and managed stores continue to require rebuilding from their own retained feedback. Corrections and deletion invalidate the managed profile. Remove detached copies and backups explicitly when they become stale. V2 input digests describe the original training data and provide no proof of authorship, consent or current feedback ownership.
+
+`rank --explain` adds an `explanation` object while the default JSON contract stays stable. It compares the two highest-scored candidates and reports each ordered feature's weight, values and signed contribution `weight * (top_value - runner_up_value)`. Their sum matches the score difference within floating-point rounding. The explanation repeats the actual abstention state, reason and preferred ID. An abstained result retains a null preferred ID. A single candidate has no runner-up, no score difference and an empty contribution list. Associations describe the learned numeric model, and the owner makes the final choice.
+
+Library callers can use `validate_portable_profile(profile)` from `tastevector.core` for standalone validation, `rank(profile, data, task, explain=True)` for contributions, and `import_profile(source, destination)` from `tastevector.lifecycle` for checked private copying. `Store.predict(data, task, explain=True)` provides the same explanation from a rebuilt managed profile. Ranking still validates matching scope, rubric and feature order, and retains the established scoring and abstention thresholds.
+
+For correction reasons, `--prompt-reason` reads an optional hidden reason from the local terminal. It requires an interactive terminal and leaves feedback untouched if input is cancelled or the terminal cannot disable echo. Existing `--reason` remains available for scripted synthetic work and is visible in command history and process arguments. The two options are mutually exclusive.
+
+```sh
+python3 -m tastevector.cli correct --store /absolute/private-parent/writing --a candidate-1 --b candidate-2 --choice b --prompt-reason
+```
+
+Each subcommand's `--help` describes its operation and options. `--version` reports the installed package version.
+
 ## P5 release gates
 
 The TasteVector identity is owner-approved. License adoption and publication require separate owner approval. A public release also requires platform checks and pilot evidence.

@@ -1,19 +1,44 @@
 """TasteVector's offline command line interface."""
 import argparse
+import getpass
 import json
 import sys
+import warnings
 
-from . import crossover, pilot
+from . import __version__, crossover, pilot
 from .core import MAX_JSON, Invalid, evaluate, load, next_pair, rank, require, train
-from .lifecycle import Store, write_exclusive
+from .lifecycle import Store, import_profile, write_exclusive
 from .extractor import assess_agreement, extract_manifest, ratings_template, validate_source
 
 
+COMMAND_HELP = {
+    "train": "train a private profile from dataset-v1 comparisons",
+    "rank": "rank one task using a profile or rebuilt private store",
+    "next": "request an unvoted same-task comparison",
+    "evaluate": "evaluate leave-one-task-out preference accuracy",
+    "ingest": "register immutable unvoted candidate snapshots",
+    "compare": "teach explicit choices in the local terminal",
+    "inspect": "inspect private-store progress or explicit feedback",
+    "correct": "replace one recorded choice and invalidate its profile",
+    "forget": "delete a comparison or all state with confirmation",
+    "rebuild": "retrain the managed profile from retained feedback",
+    "export": "write an explicit private profile, dataset or feedback snapshot",
+    "extract": "measure writing with the frozen local rubric",
+    "assess-extractor": "compare independently supplied rubric ratings",
+    "rubric-template": "prepare blank ratings bound to frozen writing",
+    "pilot-freeze": "freeze a participant's candidate universe and task split",
+    "pilot-evaluate": "report matched held-out baselines and learning curves",
+    "pilot-prompt-template": "prepare exact training contexts for an offline prompt baseline",
+}
+
+
 def parser():
-    root = argparse.ArgumentParser(prog="tastevector")
+    root = argparse.ArgumentParser(
+        prog="tastevector", description="Offline writing preference learning and local pilot tools.")
+    root.add_argument("--version", action="version", version="TasteVector " + __version__)
     commands = root.add_subparsers(dest="cmd", required=True)
     for name in ("train", "rank", "next", "evaluate"):
-        command = commands.add_parser(name)
+        command = commands.add_parser(name, help=COMMAND_HELP[name], description=COMMAND_HELP[name])
         command.add_argument("--data", required=name != "next")
         if name == "train":
             command.add_argument("--out", required=True)
@@ -23,8 +48,11 @@ def parser():
             source.add_argument("--store")
             command.add_argument("--task", required=True)
             command.add_argument("--manifest", help="verify source text against numeric features")
+        if name == "rank":
+            command.add_argument("--explain", action="store_true",
+                                 help="include weighted feature contributions against the runner-up")
     for name in ("ingest", "compare", "inspect", "correct", "forget", "rebuild", "export"):
-        command = commands.add_parser(name)
+        command = commands.add_parser(name, help=COMMAND_HELP[name], description=COMMAND_HELP[name])
         command.add_argument("--store", required=True,
                              help="absolute private directory outside the repository")
         if name == "ingest":
@@ -45,7 +73,10 @@ def parser():
             command.add_argument("--b", required=name == "correct")
         if name == "correct":
             command.add_argument("--choice", choices=("a", "b", "tie", "skip"), required=True)
-            command.add_argument("--reason", default="")
+            reason = command.add_mutually_exclusive_group()
+            reason.add_argument("--reason", default="", help="optional reason, visible in shell history")
+            reason.add_argument("--prompt-reason", action="store_true",
+                                help="enter an optional reason privately in the local terminal")
         if name == "forget":
             command.add_argument("--all", action="store_true")
             command.add_argument("--confirm", action="store_true")
@@ -54,7 +85,7 @@ def parser():
             command.add_argument("--out", required=True)
             command.add_argument("--confirm", action="store_true")
     for name in ("extract", "assess-extractor", "rubric-template"):
-        command = commands.add_parser(name)
+        command = commands.add_parser(name, help=COMMAND_HELP[name], description=COMMAND_HELP[name])
         command.add_argument("--manifest", required=True)
         command.add_argument("--out", required=True)
         if name == "extract":
@@ -65,7 +96,7 @@ def parser():
             command.add_argument("--ratings-kind", choices=("synthetic", "human-independent"),
                                  default="human-independent")
     for name in ("pilot-freeze", "pilot-evaluate", "pilot-prompt-template"):
-        command = commands.add_parser(name)
+        command = commands.add_parser(name, help=COMMAND_HELP[name], description=COMMAND_HELP[name])
         command.add_argument("--data", required=True)
         command.add_argument("--out", required=True)
         if name == "pilot-freeze":
@@ -82,6 +113,9 @@ def parser():
             command.add_argument("--manifest", help="include frozen writing in offline prompt context")
             if name == "pilot-evaluate":
                 command.add_argument("--predictions")
+    command = commands.add_parser("import-profile", help="validate and copy a private detached v1/v2 profile")
+    command.add_argument("--profile", required=True, help="owner-only source profile file")
+    command.add_argument("--out", required=True, help="exclusive owner-only output file")
     crossover.register_commands(commands)
     return root
 
@@ -133,7 +167,18 @@ def lifecycle(args):
     if args.cmd == "inspect":
         return store.inspect(args.feedback)
     if args.cmd == "correct":
-        return store.correct(args.a, args.b, args.choice, args.reason)
+        reason = args.reason
+        if args.prompt_reason:
+            require(sys.stdin.isatty() and sys.stdout.isatty(), "reason_requires_local_terminal")
+            try:
+                with warnings.catch_warnings():
+                    warnings.simplefilter("error", getpass.GetPassWarning)
+                    reason = getpass.getpass("Reason (optional, hidden): ")
+            except getpass.GetPassWarning:
+                raise Invalid("hidden_reason_unavailable") from None
+            except (EOFError, KeyboardInterrupt):
+                raise Invalid("reason_entry_cancelled") from None
+        return store.correct(args.a, args.b, args.choice, reason)
     if args.cmd == "forget":
         require(args.all != (args.a is not None or args.b is not None),
                 "choose_all_or_comparison")
@@ -146,6 +191,9 @@ def lifecycle(args):
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
+        if args.cmd == "import-profile":
+            print(json.dumps(import_profile(args.profile, args.out), indent=2, allow_nan=False))
+            return 0
         if args.cmd in ("crossover-plan", "crossover-report"):
             print(json.dumps(crossover.run_command(args), indent=2, allow_nan=False))
             return 0
@@ -192,12 +240,14 @@ def main(argv=None):
             data = load(args.data) if args.data else None
             if data is not None:
                 validate_source(data, load(args.manifest) if args.manifest else None)
-            result = Store(args.store).predict(data, args.task, acquisition=args.cmd == "next")
+            result = Store(args.store).predict(data, args.task, acquisition=args.cmd == "next",
+                                                    explain=args.explain if args.cmd == "rank" else False)
         else:
             require(args.data is not None, "data_required")
             data = load(args.data)
             validate_source(data, load(args.manifest) if args.manifest else None)
-            result = (rank if args.cmd == "rank" else next_pair)(load(args.profile), data, args.task)
+            result = (rank(load(args.profile), data, args.task, explain=args.explain) if args.cmd == "rank" else
+                      next_pair(load(args.profile), data, args.task))
         print(json.dumps(result, indent=2, allow_nan=False))
         return 0
     except (Invalid, OSError, UnicodeError, TypeError, ValueError, OverflowError, RecursionError) as error:

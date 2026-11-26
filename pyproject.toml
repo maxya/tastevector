@@ -12,5 +12,9 @@ dependencies = []
 [project.scripts]
 tastevector = "tastevector.cli:main"
 
+[tool.setuptools]
+include-package-data = false
+license-files = []
+
 [tool.setuptools.packages.find]
 include = ["tastevector*"]

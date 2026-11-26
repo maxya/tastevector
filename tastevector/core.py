@@ -154,6 +154,14 @@ def validate_profile(p,d):
             p["decisive_votes"] + p["nondecisive_votes"] <= 10000 and
             (p["tasks"] == 0) == (p["decisive_votes"] == 0), "profile_counts")
 
+def validate_portable_profile(profile):
+    """Validate a detached v1/v2 profile without inventing training candidates."""
+    require(type(profile) is dict, "profile_keys")
+    require(ident(profile.get("scope")) and ident(profile.get("rubric_id")), "profile_scope")
+    feature_names(profile.get("features"))
+    validate_profile(profile, profile)
+    return profile
+
 def status(p,items,margin):
     if p["decisive_votes"]<MIN_VOTES or p["tasks"]<MIN_TASKS: return "insufficient_feedback"
     if len(items)<2: return "too_few_candidates"
@@ -161,14 +169,39 @@ def status(p,items,margin):
     if margin<MARGIN: return "low_margin"
     return None
 
-def rank(p,d,task):
-    by=validate_data(d);validate_profile(p,d);require(ident(task),"task_id")
-    items=[c for c in by.values() if c["task_id"]==task]
-    require(items,"unknown_task")
-    rows=sorted([{"id":c["id"],"score":dot(p["weights"],c["features"])} for c in items],key=lambda r:(-r["score"],r["id"]))
-    margin=rows[0]["score"]-rows[1]["score"] if len(rows)>1 else 0
-    reason=status(p,items,margin)
-    return {"task_id":task,"abstain":reason is not None,"reason":reason,"preferred_id":None if reason else rows[0]["id"],"ranking":rows,"score_semantics":"relative utility; not calibrated confidence"}
+def rank(p, d, task, explain=False):
+    by = validate_data(d)
+    validate_profile(p, d)
+    require(ident(task), "task_id")
+    require(type(explain) is bool, "explanation_flag")
+    items = [candidate for candidate in by.values() if candidate["task_id"] == task]
+    require(items, "unknown_task")
+    rows = sorted(
+        [{"id": candidate["id"], "score": dot(p["weights"], candidate["features"])}
+         for candidate in items], key=lambda row: (-row["score"], row["id"]))
+    margin = rows[0]["score"] - rows[1]["score"] if len(rows) > 1 else 0
+    reason = status(p, items, margin)
+    result = {"task_id": task, "abstain": reason is not None, "reason": reason,
+              "preferred_id": None if reason else rows[0]["id"], "ranking": rows,
+              "score_semantics": "relative utility; not calibrated confidence"}
+    if explain:
+        top = by[rows[0]["id"]]
+        runner_up = by[rows[1]["id"]] if len(rows) > 1 else None
+        contributions = []
+        if runner_up is not None:
+            for feature, weight, first, second in zip(
+                    p["features"], p["weights"], top["features"], runner_up["features"]):
+                contributions.append({"feature": feature, "weight": weight,
+                                      "top_value": first, "runner_up_value": second,
+                                      "contribution": weight * (first - second)})
+        result["explanation"] = {
+            "abstain": result["abstain"], "reason": reason,
+            "preferred_id": result["preferred_id"], "top_scored_id": top["id"],
+            "runner_up_id": runner_up["id"] if runner_up is not None else None,
+            "score_difference": margin if runner_up is not None else None,
+            "contributions": contributions,
+            "semantics": "weighted feature associations for the two highest scores; user makes the final choice"}
+    return result
 
 def next_pair(p,d,task):
     by=validate_data(d);validate_profile(p,d);require(ident(task),"task_id")

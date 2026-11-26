@@ -14,7 +14,8 @@ import tempfile
 from .content import manifest, plain_text
 from .extractor import validate_source
 from .core import (Invalid, MAX_JSON, canonical_digest, ident, keys,
-                   next_pair, rank, require, train, validate_data, validate_profile)
+                   next_pair, rank, require, train, validate_data, validate_profile,
+                   load, validate_portable_profile)
 
 MAX_STATE = 8 * MAX_JSON
 CHOICES = ("a", "b", "tie", "skip")
@@ -335,13 +336,13 @@ class Store:
             self.write(state)
             return {"profile_status": "ready", "revision": state["revision"]}
 
-    def predict(self, data, task, acquisition=False):
+    def predict(self, data, task, acquisition=False, explain=False):
         with self.locked():
             state = self.read()
             require(state["profile"] is not None, "profile_rebuild_required")
             if acquisition:
                 return next_pair(state["profile"], state["dataset"], task)
-            return rank(state["profile"], data, task)
+            return rank(state["profile"], data, task, explain=explain)
 
     def export(self, destination, kind, confirm=False):
         require(confirm is True, "export_confirmation_required")
@@ -376,3 +377,12 @@ def write_exclusive(path, value, max_bytes=None):
     except BaseException:
         os.unlink(path)
         raise
+
+
+def import_profile(source, destination):
+    """Copy a validated owner-only profile as an explicit detached snapshot."""
+    private_file(Path(source))
+    profile = validate_portable_profile(load(source))
+    write_exclusive(destination, profile)
+    return {"imported_version": profile["version"], "managed_store": False,
+            "warning": "Private detached snapshot. Owner controls deletion and retraining."}

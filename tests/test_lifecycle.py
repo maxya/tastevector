@@ -113,8 +113,12 @@ class TestLifecycle(unittest.TestCase):
     def test_private_paths_and_permissions(self):
         self.assertEqual(self.store.path.stat().st_mode & 0o777, 0o700)
         self.assertEqual((self.store.path / "state.json").stat().st_mode & 0o777, 0o600)
+        checkout = self.directory / "synthetic-checkout"
+        checkout.mkdir()
+        (checkout / ".git").mkdir()
+        (checkout / ".git" / "HEAD").write_text("ref: refs/heads/main\n")
         with self.assertRaisesRegex(Invalid, "outside_repository"):
-            Store(ROOT / "private" / "forbidden")
+            Store(checkout / "private" / "forbidden")
         link = self.directory / "link"
         link.symlink_to(self.store.path, target_is_directory=True)
         with self.assertRaisesRegex(Invalid, "symlink"):

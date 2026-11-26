@@ -17,7 +17,7 @@
 | TE-07 | Generalization and workflow pilot | Group-split metrics, coverage and baselines, crossover rework time | 4 |
 | TE-08 | Integration and packaging | Small CLI/API contract and optional local adapter, zero telemetry, release checks | 5 |
 
-Phase 0 supports explicit precomputed features and synthetic votes, not real text extraction, interactive capture or a validated personal taste model. The first pilot must use real user choices (with consent) stored outside the repo, and report aggregate metrics with consent. No feedback uploaded to provider. No high-stakes decision domain.
+P2 adds private interactive teaching. P3 extracts deterministic features from English technical writing. P4 provides pilot assignments, baselines and analysis. The implementation ledger in [PLANS.md](../PLANS.md) records which gates have passed. The first pilot must use real user choices (with consent) stored outside the repo, and report aggregate metrics with consent. No feedback uploaded to provider. No high-stakes decision domain.
 
 ## Product decisions
 Do not use vision or image generation for MVP; test text first (lower friction, easier comparisons). A successful profile must outperform prompt examples or save time. Add image ranking only as separate domain if pilot demand warrants. Avoid generic score dashboard. Demonstrate learning with 2 different user profiles preferring different technically acceptable outputs. A tie/skip is valid feedback; not all preferences are stable or learnable. A single global taste weight vector across life domains is explicitly out of scope.
