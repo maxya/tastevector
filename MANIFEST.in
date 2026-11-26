@@ -64,3 +64,4 @@ include validation/method/README.md
 include validation/method/RESULTS.md
 include validation/method/benchmark.py
 include tests/test_validation_method.py
+include validation/pilot/PRIVACY.md
