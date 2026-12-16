@@ -7,7 +7,7 @@ TasteVector targets Python 3.11+ on Linux and macOS and has no runtime dependenc
 Create a virtual environment from the reviewed checkout or an extracted source archive. Provision the build prerequisites in that environment, then install locally.
 
     python3 -m venv .venv
-    .venv/bin/python -m pip install "setuptools>=77.0.3" wheel
+    .venv/bin/python -m pip install "setuptools>=84.1.0" wheel
     .venv/bin/python -m pip install --no-index --no-build-isolation --no-deps .
     .venv/bin/tastevector --help
 
@@ -19,7 +19,7 @@ The source archive includes the tests, synthetic examples, schemas, documentatio
 
 ## Audited packaging check
 
-The local checker needs already installed build, setuptools 77.0.3 or newer, and wheel packages. It uses uv when available, with an isolated temporary cache, or pip from the created virtual environments. The verification itself runs with package-index access disabled.
+The local checker needs already installed build, setuptools 84.1.0 or newer, and wheel packages. It uses uv when available, with an isolated temporary cache, or pip from the created virtual environments. The verification itself runs with package-index access disabled.
 
     make package-check
 
