@@ -3,6 +3,7 @@ import argparse
 from email.parser import BytesParser
 import gzip
 import hashlib
+from importlib.metadata import version
 import json
 import os
 import re
@@ -189,9 +190,19 @@ def install_and_check(work, source, wheel, environment):
     uv = shutil.which("uv")
     for kind, artifact in (("wheel", wheel), ("source", source)):
         directory = work / f"venv-{kind}"
-        # Source builds need the already provisioned setuptools build backend.
-        venv.EnvBuilder(with_pip=uv is None, system_site_packages=kind == "source").create(directory)
+        # Source installs inherit the verified build backend and installer. On
+        # Python 3.11, ensurepip would also seed a local setuptools that could
+        # shadow the patched backend. The wheel check remains fully isolated.
+        source_install = kind == "source"
+        venv.EnvBuilder(with_pip=uv is None and not source_install,
+                        system_site_packages=source_install).create(directory)
         python = directory / "bin" / "python"
+        if source_install:
+            run([python, "-c",
+                 "import setuptools, sys; "
+                 "sys.exit(0 if setuptools.__version__ == sys.argv[1] "
+                 "else 'Source venv did not inherit the audited setuptools version')",
+                 version("setuptools")], work, environment)
         if uv:
             command = [uv, "--offline", "pip", "install", "--python", python,
                        "--no-index", "--no-deps", "--no-build-isolation", artifact]
