@@ -5,6 +5,7 @@ import gzip
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -40,7 +41,7 @@ def public_file(root, name):
 
 def source_paths():
     paths = []
-    for line in (ROOT / "MANIFEST.in").read_text().splitlines():
+    for line in public_file(ROOT, "MANIFEST.in").read_text(encoding="utf-8").splitlines():
         if not line or line.startswith("#"):
             continue
         require(line.startswith("include "), "Manifest must use explicit include entries")
@@ -52,6 +53,14 @@ def source_paths():
         public_file(ROOT, name)
         paths.append(name)
     require(LICENSE_FILE in paths, "Manifest must include the license file")
+    # Check the staged documentation against the same explicit allowlist.
+    for name in paths:
+        if name.endswith(".md"):
+            content = public_file(ROOT, name).read_text(encoding="utf-8")
+            for link in re.findall(r"\]\(([^)#]+)", content):
+                if ":" not in link:
+                    target = os.path.normpath(Path(name).parent / link)
+                    require(target in paths, f"Missing source archive link in {name}: {link}")
     return paths
 
 

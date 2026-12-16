@@ -66,3 +66,11 @@ include validation/method/README.md
 include validation/method/RESULTS.md
 include validation/method/benchmark.py
 include tests/test_validation_method.py
+include validation/reassessment/ARCHITECTURE.md
+include validation/reassessment/EXPERIMENT.md
+include validation/reassessment/FAILURES.md
+include validation/reassessment/OWNER.md
+include validation/reassessment/PREREGISTRATION.md
+include validation/reassessment/experiment.py
+include validation/reassessment/failures.py
+include validation/reassessment/fixtures.json

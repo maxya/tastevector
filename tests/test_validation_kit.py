@@ -1,6 +1,7 @@
 import contextlib
 import copy
 import io
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -15,6 +16,19 @@ MATERIAL = load(kit.MATERIAL)
 
 
 class PilotKitTests(unittest.TestCase):
+    def test_optional_session_only_defaults_when_absent(self):
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            name = "training-session.json"
+            self.assertIsNone(kit.read(work, name, None))
+            kit.save(work, name, None)
+            with self.assertRaisesRegex(Invalid, "kit_null_document"):
+                kit.read(work, name, None)
+            (work / name).unlink()
+            (work / name).symlink_to(work / "missing")
+            with self.assertRaisesRegex(Invalid, "private_file_permissions"):
+                kit.read(work, name, None)
+
     def test_frozen_schedule_blinding_and_balance(self):
         prepared = kit.prepare(MATERIAL, "invented-1", 1, "synthetic", reviewed=True)
         frozen = prepared["frozen.json"]
@@ -62,8 +76,10 @@ class PilotKitTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             base = Path(temp).resolve()
             work = base / "invented"
+            preference = base / "style.json"
+            kit.save(base, preference.name, {"version": 1, "text": "Prefer briefs with explicit next steps."})
             self.assertEqual(self.call("prepare", work, "--slot", 1, "--participant", "invented",
-                                       "--practice-only"), 0)
+                                       "--practice-only", "--preference-file", preference), 0)
             self.assertEqual(work.stat().st_mode & 0o777, 0o700)
             self.assertTrue(all(path.stat().st_mode & 0o777 == 0o600 for path in work.iterdir()))
             self.assertEqual(self.call("pairs", work, "heldout"), 2)
@@ -79,6 +95,13 @@ class PilotKitTests(unittest.TestCase):
             profile = load(work / "profile-final.json")
             self.assertEqual(profile, train(training_inputs))
             self.assertFalse((work / "profile-30.json").exists())
+            (work / "profile-final.json").unlink()
+            kit.save(work, "profile-final.json", train(dict(training_inputs, votes=[])))
+            with patch.object(kit, "session") as session:
+                self.assertEqual(self.call("pairs", work, "heldout"), 2)
+                session.assert_not_called()
+            (work / "profile-final.json").unlink()
+            self.assertEqual(self.call("profiles", work), 0)
             heldout = ["", *("a",) * 11, "tie", "", *("b",) * 11, "skip"]
             self.run_pair_session(work, "heldout", heldout)
             self.run_pair_session(work, "repeat", ["", "a", "b", "skip"])
@@ -109,6 +132,36 @@ class PilotKitTests(unittest.TestCase):
             for row in workflow["assignments"]:
                 row["final_checks"] = [True, True]
             kit.save(work, "workflow-filled.json", workflow)
+            profile_path = work / "profile-final.json"
+            profile_path.unlink()
+            kit.save(work, profile_path.name, train(dict(training_inputs, votes=[])))
+            self.assertEqual(self.call("report", work), 2)
+            self.assertFalse((work / "labelled.json").exists())
+            profile_path.unlink()
+            self.assertEqual(self.call("profiles", work), 0)
+            packet_path = work / "packet-1.json"
+            packet = load(packet_path)
+            packet_path.unlink()
+            kit.save(work, packet_path.name, dict(packet, task_prompt="A changed task prompt."))
+            self.assertEqual(self.call("report", work), 2)
+            self.assertFalse((work / "labelled.json").exists())
+            packet_path.unlink()
+            kit.save(work, packet_path.name, packet)
+            source_path = work / "rating.json"
+            source = load(source_path)
+            substituted = copy.deepcopy(source)
+            substituted["candidates"][0]["text"] = "An invented substitute proposal."
+            filled_path = work / "ratings-filled.json"
+            source_path.unlink()
+            filled_path.unlink()
+            kit.save(work, source_path.name, substituted)
+            kit.save(work, filled_path.name, kit.ratings_template(substituted))
+            self.assertEqual(self.call("report", work), 2)
+            self.assertFalse((work / "labelled.json").exists())
+            source_path.unlink()
+            filled_path.unlink()
+            kit.save(work, source_path.name, source)
+            kit.save(work, filled_path.name, ratings)
             self.assertEqual(self.call("report", work), 0)
             self.assertEqual(self.call("report", work), 0)
             result = load(work / "participant-report.json")
@@ -125,6 +178,36 @@ class PilotKitTests(unittest.TestCase):
             expected_votes = [*load(work / "training-session.json")["answers"],
                               *load(work / "heldout-session.json")["answers"]]
             self.assertEqual(load(work / "labelled.json")["votes"], expected_votes)
+            self.assertEqual(self.call("aggregate", "--out", base / "aggregate.json", work), 0)
+            (work / "participant-report.json").unlink()
+            result["curves"].append(result["curves"][0])
+            kit.save(work, "participant-report.json", result)
+            self.assertEqual(self.call("aggregate", "--out", base / "altered-aggregate.json", work), 2)
+            self.assertFalse((base / "altered-aggregate.json").exists())
+
+    def test_declined_instructions_keep_workflow_arm_unavailable(self):
+        with tempfile.TemporaryDirectory() as temp:
+            work = Path(temp).resolve() / "invented"
+            self.assertEqual(self.call("prepare", work, "--slot", 1, "--participant", "invented",
+                                       "--practice-only"), 0)
+            plan = load(work / "sessions.json")
+            assignment = next(row for row in plan["workflow"] if row["condition"] == "personalized-prompt")
+            task = next(row for row in MATERIAL["tasks"] if row["id"] == assignment["task"])
+            period = assignment["period"]
+            kit.save(work, f"prompt-order-{period}.json", [row["id"] for row in task["candidates"]])
+            self.assertEqual(self.call("workflow-packet", work, "--period", period), 2)
+            self.assertFalse((work / f"packet-{period}.json").exists())
+
+    def test_prepare_creates_usable_private_directory_under_restrictive_umask(self):
+        with tempfile.TemporaryDirectory() as temp:
+            work = Path(temp).resolve() / "invented"
+            mask = os.umask(0o777)
+            try:
+                self.assertEqual(self.call("prepare", work, "--slot", 1, "--participant", "invented",
+                                           "--practice-only"), 0)
+            finally:
+                os.umask(mask)
+            self.assertEqual(work.stat().st_mode & 0o777, 0o700)
 
     def test_plan_drift_is_rejected_before_display(self):
         changes = (

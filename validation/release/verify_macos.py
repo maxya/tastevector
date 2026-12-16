@@ -114,7 +114,8 @@ def exercise_teaching(executable, work, environment, source):
         transcript = terminal([str(executable), "compare", "--store", str(store),
                                "--task", TASK, "--manifest", str(manifest),
                                "--consent", "--limit", "1"], tty_env,
-                              [(b"Choice: ", b"A"), (b"Reason (optional): ", b"")])
+                              [(b"Choice: ", b"A"), (b"Reason (optional): ", b"private synthetic note")])
+        require("private synthetic note" not in transcript, "Comparison reason echoed")
         require((" | B [" in transcript) == (columns >= 100 and not unicode),
                 "Unexpected terminal comparison layout")
         require(not unicode or "Résumé — café." in transcript, "Unicode display lost text")
@@ -122,6 +123,7 @@ def exercise_teaching(executable, work, environment, source):
         require(feedback["comparisons"] == 1 and feedback["decisive"] == 1,
                 "Comparison outcome missing")
         item = feedback["feedback"][0]
+        require(item["reason"] == "private synthetic note", "Comparison reason lost")
         require(item[item["choice"]] == item["display_order"][0],
                 "Displayed A was recorded as the wrong candidate")
 

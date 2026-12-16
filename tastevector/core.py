@@ -88,6 +88,10 @@ def canonical_digest(value):
     return hashlib.sha256(raw).hexdigest()
 
 
+def candidate_digest(dataset):
+    return canonical_digest({key: value for key, value in dataset.items() if key != "votes"})
+
+
 def logistic_gradient(weights, differences):
     """Gradient of mean pairwise logistic loss with L2 regularization."""
     gradient = [LAMBDA * weight for weight in weights]
@@ -123,8 +127,8 @@ def train(d):
             w=[a-RATE*b for a,b in zip(w,g)]
     return {"version":2,"algorithm":dict(ALGORITHM),
             "provenance":{"dataset_sha256":canonical_digest(d),
-                          "candidates_sha256":canonical_digest({key:value for key,value in d.items() if key != "votes"})},
-            "scope":d["scope"],"rubric_id":d["rubric_id"],"features":d["features"],"weights":w,
+                          "candidates_sha256":candidate_digest(d)},
+            "scope":d["scope"],"rubric_id":d["rubric_id"],"features":d["features"].copy(),"weights":w,
             "ranges":[[min(x[j] for x in observed),max(x[j] for x in observed)] if observed else [0,0] for j in range(n)],
             "decisive_votes":len(xs),"tasks":len(tasks),"nondecisive_votes":len(d["votes"])-len(xs)}
 

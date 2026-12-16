@@ -1,6 +1,6 @@
 # Synthetic experiment results
 
-The fixture and protocol were recorded at `018b3e3` before scoring. The experiment uses invented writing, constructed choices, and the existing learner and decision rules. Six held-out pairs measure subjective preference. The other two test arithmetic eligibility. [Preregistration](PREREGISTRATION.md) · [Fixture](fixtures.json)
+The fixture and protocol were recorded at `018b3e3` before scoring (now `c34ac0c` in the cleaned history). The experiment uses invented writing, constructed choices, and the existing learner and decision rules. Six held-out pairs measure subjective preference. The other two test arithmetic eligibility. [Preregistration](PREREGISTRATION.md) · [Fixture](fixtures.json)
 
 ## Reproduce
 

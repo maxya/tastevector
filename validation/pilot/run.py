@@ -348,10 +348,15 @@ REQUIRED = object()
 
 def read(work, name, default=REQUIRED):
     path = work / name
-    if not path.exists() and default is not REQUIRED:
+    try:
+        private_file(path)
+    except FileNotFoundError:
+        if default is REQUIRED:
+            raise
         return default
-    private_file(path)
-    return load(path)
+    document = load(path)
+    require(document is not None, "kit_null_document")
+    return document
 
 
 def save(work, name, value):
@@ -366,8 +371,7 @@ def save_derived(work, name, value):
         require(canonical_digest(read(work, name)) == canonical_digest(value), "kit_existing_output")
 
 
-def verified_schedule(work, plan, frozen):
-    material = load(MATERIAL)
+def verified_schedule(work, plan, frozen, material):
     families = read(work, "families.json")
     preference = frozen["preference_text"]
     expected = prepare(material, frozen["participant_id"], plan["slot"], frozen["evidence_kind"],
@@ -386,19 +390,31 @@ def verified_schedule(work, plan, frozen):
     return pairs
 
 
-def build_profiles(work, plan):
+def verified_training(work, plan, frozen):
     data = read(work, "training.json")
-    frozen = read(work, "frozen.json")
-    verified_schedule(work, plan, frozen)
     votes = validate_session(plan, "training", read(work, "training-session.json"))
     require(canonical_digest(data) == canonical_digest(dict(frozen["dataset"], votes=votes)),
             "kit_freeze_drift")
-    training = dict(data, candidates=[row for row in data["candidates"]
-                                      if row["task_id"] in frozen["train_tasks"]])
+    return dict(data, candidates=[row for row in data["candidates"]
+                                 if row["task_id"] in frozen["train_tasks"]])
+
+
+def build_profiles(work, plan, material):
+    frozen = read(work, "frozen.json")
+    verified_schedule(work, plan, frozen, material)
+    training = verified_training(work, plan, frozen)
+    votes = training["votes"]
     save_derived(work, "profile-final.json", train(training))
     for count in CHECKPOINTS:
         if len(votes) >= count:
             save_derived(work, f"profile-{count}.json", train(dict(training, votes=votes[:count])))
+
+
+def verified_final_profile(work, plan, frozen):
+    profile = read(work, "profile-final.json")
+    expected = train(verified_training(work, plan, frozen))
+    require(canonical_digest(profile) == canonical_digest(expected), "kit_profile_drift")
+    return profile
 
 
 def workflow_packet(task, assignment, slot, profile=None, prompt_order=None):
@@ -426,12 +442,28 @@ def workflow_packet(task, assignment, slot, profile=None, prompt_order=None):
     return packet, record
 
 
-def report(work, plan):
+def planned_workflow_packet(work, plan, frozen, material, assignment):
+    task = next(task for task in material["tasks"] if task["id"] == assignment["task"])
+    condition = assignment["condition"]
+    profile = None
+    prompt_order = None
+    if condition == "tastevector":
+        profile = verified_final_profile(work, plan, frozen)
+    elif condition == "personalized-prompt":
+        require(bool(frozen["preference_text"]), "kit_preference_instructions_unavailable")
+        prompt_order = read(work, f"prompt-order-{assignment['period']}.json")
+    return workflow_packet(task, assignment, plan["slot"], profile, prompt_order)
+
+
+def participant_report(work, plan, material):
+    frozen = read(work, "frozen.json")
+    schedule = verified_schedule(work, plan, frozen, material)
     pairs = plan["pairs"]
     records = {mode: read(work, mode + "-session.json", None) for mode in PHASES}
     votes = {mode: validate_session(plan, mode, records[mode]) for mode in PHASES}
-    frozen = read(work, "frozen.json")
-    schedule = verified_schedule(work, plan, frozen)
+    require(records["repeat"] is None or records["heldout"] is not None, "kit_repeat_requires_heldout")
+    if records["heldout"] is not None or records["repeat"] is not None:
+        verified_final_profile(work, plan, frozen)
     labelled = dict(frozen["dataset"], votes=votes["training"] + votes["heldout"])
     worksheet = read(work, "workflow-filled.json", workflow_template(plan))
     questionnaire = read(work, "questionnaire-filled.json", questionnaire_template())
@@ -453,11 +485,24 @@ def report(work, plan):
                                     "wrong_nonabstained", "accuracy", "coverage", "selective_accuracy")}
         curves.append(selected)
     ratings = read(work, "ratings-filled.json", None)
-    rubric_result = assess_agreement(read(work, "rating.json"), ratings) if ratings is not None else None
-    if rubric_result is not None:
+    rubric_result = None
+    if ratings is not None:
+        source = read(work, "rating.json")
+        require(canonical_digest(source) == canonical_digest(manifest_for(material_tasks(material, "rating"))),
+                "kit_rating_material_drift")
+        rubric_result = assess_agreement(source, ratings)
         require(rubric_result["ratings_kind"] ==
                 ("synthetic" if plan["evidence_kind"] == "synthetic" else "human-independent"),
                 "kit_rubric_kind")
+    workflow = workflow_metrics(plan, worksheet)
+    for assignment in plan["workflow"]:
+        if workflow[assignment["condition"]]["status"] == "missing":
+            continue
+        period = assignment["period"]
+        expected, key = planned_workflow_packet(work, plan, frozen, material, assignment)
+        require(canonical_digest(read(work, f"packet-{period}.json")) == canonical_digest(expected)
+                and canonical_digest(read(work, f"packet-{period}-private-key.json")) == canonical_digest(key),
+                "kit_workflow_packet_drift")
     result = {
         "participant_id": plan["participant_id"], "slot": plan["slot"], "evidence_kind": plan["evidence_kind"],
         "teaching_seconds": records["training"]["elapsed_seconds"] if records["training"] else None,
@@ -467,10 +512,9 @@ def report(work, plan):
         "heldout_observed": len(votes["heldout"]), "heldout_planned": len(pairs["heldout"]),
         "consistency": consistency(votes["training"], votes["repeat"]),
         "heldout": benchmark["heldout"], "curves": curves, "rubric": rubric_result,
-        "workflow": workflow_metrics(plan, worksheet), "questionnaire": questionnaire,
+        "workflow": workflow, "questionnaire": questionnaire,
     }
-    save_derived(work, "labelled.json", labelled)
-    save_derived(work, "participant-report.json", result)
+    return labelled, result
 
 
 def main(argv=None):
@@ -500,6 +544,7 @@ def main(argv=None):
     summary.add_argument("work", type=Path, nargs="+")
     args = parser.parse_args(argv)
     try:
+        material = load(MATERIAL)
         if args.command == "aggregate":
             for work in args.work:
                 private_directory(work)
@@ -507,7 +552,12 @@ def main(argv=None):
             if args.roster:
                 private_directory(args.roster.parent)
                 roster = read(args.roster.parent, args.roster.name)
-            people = [read(work, "participant-report.json") for work in args.work]
+            people = []
+            for work in args.work:
+                recorded = read(work, "participant-report.json")
+                _, expected = participant_report(work, read(work, "sessions.json"), material)
+                require(canonical_digest(recorded) == canonical_digest(expected), "kit_report_drift")
+                people.append(expected)
             require(roster is not None or all(row["evidence_kind"] == "synthetic" for row in people),
                     "kit_roster_required_for_pilot")
             results = aggregate(people, roster)
@@ -515,7 +565,6 @@ def main(argv=None):
             save(args.out.parent, args.out.name, results)
             return 0
 
-        material = load(MATERIAL)
         if args.command == "prepare":
             check_location(args.work)
             preference = None
@@ -527,6 +576,7 @@ def main(argv=None):
                             "synthetic" if args.practice_only else "consented-pilot",
                             preference, args.family_reviewed or args.practice_only, args.consent)
             args.work.mkdir(mode=0o700)
+            args.work.chmod(0o700)
             private_directory(args.work)
             for name, document in files.items():
                 save(args.work, name, document)
@@ -545,12 +595,14 @@ def main(argv=None):
         if args.command == "pairs":
             phase = args.phase
             name = phase + "-session.json"
-            if phase in ("heldout", "repeat"):
-                private_file(args.work / "profile-final.json")
-            if phase == "repeat":
-                private_file(args.work / "heldout-session.json")
             frozen = read(args.work, "frozen.json")
-            verified_schedule(args.work, plan, frozen)
+            verified_schedule(args.work, plan, frozen, material)
+            if phase in ("heldout", "repeat"):
+                verified_final_profile(args.work, plan, frozen)
+            if phase == "repeat":
+                heldout = read(args.work, "heldout-session.json")
+                require(heldout is not None, "kit_repeat_requires_heldout")
+                validate_session(plan, "heldout", heldout)
             data = read(args.work, name, None)
             if data is None:
                 data = session(phase, plan, {task["id"]: task for task in material["tasks"]})
@@ -560,21 +612,22 @@ def main(argv=None):
             if phase == "training":
                 save_derived(args.work, "training.json", dict(frozen["dataset"], votes=data["answers"]))
         elif args.command == "profiles":
-            build_profiles(args.work, plan)
+            build_profiles(args.work, plan, material)
         elif args.command == "workflow-packet":
-            verified_schedule(args.work, plan, read(args.work, "frozen.json"))
+            frozen = read(args.work, "frozen.json")
+            verified_schedule(args.work, plan, frozen, material)
             assignment = plan["workflow"][args.period - 1]
-            task = next(task for task in material["tasks"] if task["id"] == assignment["task"])
-            condition = assignment["condition"]
-            profile = read(args.work, "profile-final.json") if condition == "tastevector" else None
-            prompt_order = read(args.work, f"prompt-order-{args.period}.json") if condition == "personalized-prompt" else None
-            payload, record = workflow_packet(task, assignment, plan["slot"], profile, prompt_order)
+            payload, record = planned_workflow_packet(work=args.work, plan=plan, frozen=frozen,
+                                                      material=material, assignment=assignment)
             save_derived(args.work, f"packet-{args.period}.json", payload)
             save_derived(args.work, f"packet-{args.period}-private-key.json", record)
         else:
-            report(args.work, plan)
+            labelled, result = participant_report(args.work, plan, material)
+            save_derived(args.work, "labelled.json", labelled)
+            save_derived(args.work, "participant-report.json", result)
         return 0
-    except (Invalid, OSError, KeyError, TypeError, ValueError, EOFError, KeyboardInterrupt):
+    except (Invalid, OSError, KeyError, TypeError, ValueError, OverflowError, RecursionError,
+            EOFError, KeyboardInterrupt):
         print("Pilot input or local operation rejected. Review the operator guide.", file=sys.stderr)
         return 2
 

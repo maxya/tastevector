@@ -144,6 +144,22 @@ def format_comparison(comparison, columns):
                      for left, right in zip_longest(*wrapped, fillvalue=""))
 
 
+def hidden_reason(prompt, *, eof_is_empty=False):
+    require(sys.stdin.isatty() and sys.stdout.isatty(), "reason_requires_local_terminal")
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", getpass.GetPassWarning)
+            return getpass.getpass(prompt)
+    except getpass.GetPassWarning:
+        raise Invalid("hidden_reason_unavailable") from None
+    except EOFError:
+        if eof_is_empty:
+            return ""
+        raise Invalid("reason_entry_cancelled") from None
+    except KeyboardInterrupt:
+        raise Invalid("reason_entry_cancelled") from None
+
+
 def compare(store, args):
     require(args.consent, "explicit_consent_required")
     require(1 <= args.limit <= 30, "comparison_session_limit")
@@ -168,10 +184,7 @@ def compare(store, args):
             print("Enter A, B, tie, skip, or q.")
         if choice == "q":
             break
-        try:
-            reason = input("Reason (optional): ")
-        except EOFError:
-            reason = ""
+        reason = hidden_reason("Reason (optional): ", eof_is_empty=True)
         store.vote(comparison, choice, reason=reason, consent=True)
         saved += 1
         print("Choice saved. Managed profile requires rebuild.")
@@ -189,15 +202,7 @@ def lifecycle(args):
     if args.cmd == "correct":
         reason = args.reason
         if args.prompt_reason:
-            require(sys.stdin.isatty() and sys.stdout.isatty(), "reason_requires_local_terminal")
-            try:
-                with warnings.catch_warnings():
-                    warnings.simplefilter("error", getpass.GetPassWarning)
-                    reason = getpass.getpass("Reason (optional, hidden): ")
-            except getpass.GetPassWarning:
-                raise Invalid("hidden_reason_unavailable") from None
-            except (EOFError, KeyboardInterrupt):
-                raise Invalid("reason_entry_cancelled") from None
+            reason = hidden_reason("Reason (optional, hidden): ")
         return store.correct(args.a, args.b, args.choice, reason)
     if args.cmd == "forget":
         require(args.all != (args.a is not None or args.b is not None),
@@ -248,11 +253,15 @@ def main(argv=None):
         if args.cmd in ("ingest", "compare", "inspect", "correct", "forget", "rebuild", "export"):
             result = lifecycle(args)
         elif args.cmd == "train":
-            write_exclusive(args.out, train(load(args.data)))
+            data = load(args.data)
+            validate_source(data)
+            write_exclusive(args.out, train(data))
             print("Local profile written. Treat it as private.")
             return 0
         elif args.cmd == "evaluate":
-            result = evaluate(load(args.data))
+            data = load(args.data)
+            validate_source(data)
+            result = evaluate(data)
         elif args.store:
             if args.cmd == "next":
                 require(args.data is None and args.manifest is None,

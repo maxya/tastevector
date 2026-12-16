@@ -46,6 +46,7 @@ def audit(frozen, manifest, families):
     pilot.validate_freeze(frozen, data)
     require(frozen["manifest_sha256"] == canonical_digest(manifest), "validation_manifest_drift")
     validate_source(data, manifest)
+    require(frozen["extractor_id"] == manifest["extractor_id"], "validation_extractor_drift")
     keys(families, ("version", "tasks", "adjudication_reviewed"), "validation_families_keys")
     require(type(families["version"]) is int and families["version"] == 1, "validation_version")
     require(families["adjudication_reviewed"] is True, "validation_family_review_required")
@@ -238,6 +239,7 @@ def make_requests(frozen, data, manifest, families, order, budget, strategy):
 
 
 def render(bundle, request):
+    require(request["mode"] in MODES, "validation_request_mode")
     generic = request["mode"] == "generic"
     instruction = ("Select the option that best serves the stated task for a general reader."
                    if generic else "Predict which option the individual would choose, given the supplied preference evidence.")
@@ -387,6 +389,7 @@ def synthetic_text(destination):
                  "audit.json": identity, "training.json": dict(data, votes=training),
                  "labelled.json": dict(data, votes=training + labels(frozen["holdout_tasks"]))}
     destination.mkdir(mode=0o700)
+    destination.chmod(0o700)
     for name, document in documents.items():
         save(destination / name, document)
 
@@ -452,6 +455,7 @@ def main(argv=None):
             save(protected_artifact(args.out), payload)
             return 0
         frozen = pilot.load_document(protected_artifact(args.freeze, read=True))
+        require(type(frozen) is dict, "pilot_freeze_keys")
         human = frozen.get("evidence_kind") == "consented-pilot"
 
         def inputs(value):
@@ -460,6 +464,8 @@ def main(argv=None):
         manifest, families = load(inputs(args.manifest)), load(inputs(args.families))
         identity = audit(frozen, manifest, families)
         schedule = load(inputs(args.schedule)) if args.schedule else None
+        if human and (args.command == "requests" or (args.command == "report" and args.run)):
+            require(schedule is not None, "validation_schedule_required_for_pilot")
         if schedule is not None:
             ordered_pairs(frozen, frozen["dataset"], schedule, None, "scheduled", preregister=True)
         identity["schedule_sha256"] = canonical_digest(schedule) if schedule is not None else None

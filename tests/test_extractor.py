@@ -183,6 +183,21 @@ class TestExtractor(unittest.TestCase):
             self.assertEqual(code, 2)
             self.assertIn("next_store_uses_registered_candidates", errors.getvalue())
 
+    def test_cli_train_and_evaluate_validate_reserved_rubric_feature_order(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary).resolve()
+            data_path = directory / "data.json"
+            out = directory / "profile.json"
+            data = extract_manifest(self.source)
+            data["features"].reverse()
+            data_path.write_text(json.dumps(data))
+            output, errors = io.StringIO(), io.StringIO()
+            with patch("sys.stdout", output), patch("sys.stderr", errors):
+                self.assertEqual(main(["train", "--data", str(data_path), "--out", str(out)]), 2)
+                self.assertEqual(main(["evaluate", "--data", str(data_path)]), 2)
+            self.assertEqual(errors.getvalue().count("writing_rubric_contract"), 2)
+            self.assertFalse(out.exists())
+
     def test_template_cli_and_bundled_synthetic_agreement(self):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary).resolve()

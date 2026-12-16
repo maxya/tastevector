@@ -2,7 +2,7 @@
 
 **Public release recommendation on 2026-11-26: NO-GO.** The local Python package and executable are both named `tastevector`. The canonical checkout is on `main` at [maxya/tastevector](https://github.com/maxya/tastevector). The local engineering roadmap through P5 is implemented. Public release depends on the remaining human, platform and owner gates below.
 
-The owner adopted the [MIT License](LICENSE). Public repository preparation remains paused because the canonical remote history contains internal instructions. The owner must resolve that history before a public candidate can be approved.
+The owner adopted the [MIT License](LICENSE). Local history cleanup is recorded in `4d7b3e5`. Verify the remote history and selected distribution contents before publication. The historical commit IDs below predate cleanup. The current local history records the P0–P5 checkpoint at `9e40217`, the validation handoff at `f07c585`, preregistration at `c34ac0c` and the reassessment implementation at `414572c`.
 
 ## Current decision after representation reassessment
 
@@ -74,3 +74,9 @@ On the 30-attempt numeric stress fixture, TasteVector got 18 of 22 directions ri
 Verified locally on Linux: `make test` (**109/109 tests pass**, `7.39s`) and `make demo` pass cleanly. Added post-reassessment architectural roadmap packages **R1–R4** (`R1` damped Newton-Raphson + Laplace uncertainty abstention, `R2` context-conditioned Profile v3, `R3` pluggable `RubricExtractor` registry + loopback local rubric scorer, `R4` explicit-rule hybrid benchmark) to [PLANS.md](PLANS.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and `ADR-010`–`ADR-012` in [docs/DECISIONS.md](docs/DECISIONS.md). All remain gated on the owner's first private session (`validation/reassessment/OWNER.md`) and explicit approval.
 
 See the [roadmap](PLANS.md), [decision log](docs/DECISIONS.md) and [verification log](harness/build-log.md) for continuity.
+
+## Local repair audit (2026-12-16)
+
+The Linux suite grew from 109 to 122 tests. All 122 tests and the synthetic demo passed on CPython 3.12.12, 3.13.17 and 3.14.10. The repairs cover private file permissions, hidden reason entry, managed profile provenance, frozen pilot inputs, report integrity and source archive completeness. See the [build log](harness/build-log.md) for verification and limits.
+
+Keep each pilot's source records and Python toolchain available through aggregation under the approved retention policy. Reports now require reproducible inputs. The next step remains the private owner session. Release, collection, external model execution and R1–R4 remain gated.

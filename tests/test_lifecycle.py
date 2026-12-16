@@ -1,5 +1,6 @@
 import copy
 from concurrent.futures import ThreadPoolExecutor
+import getpass
 import io
 import json
 import os
@@ -123,9 +124,40 @@ class TestLifecycle(unittest.TestCase):
         link.symlink_to(self.store.path, target_is_directory=True)
         with self.assertRaisesRegex(Invalid, "symlink"):
             Store(link)
+        loop = self.directory / "loop"
+        loop.symlink_to(loop, target_is_directory=True)
+        with self.assertRaisesRegex(Invalid, "symlink"):
+            Store(loop)
         os.chmod(self.store.path / "state.json", 0o644)
         with self.assertRaisesRegex(Invalid, "permissions"):
             self.store.inspect()
+
+    def test_new_private_paths_have_exact_modes_under_restrictive_umask(self):
+        store = Store(self.directory / "restrictive")
+        export = self.directory / "profile.json"
+        previous = os.umask(0o777)
+        try:
+            store.ingest(self.data, self.texts)
+            store.rebuild()
+            store.export(export, "profile", confirm=True)
+        finally:
+            os.umask(previous)
+        self.assertEqual(stat.S_IMODE(store.path.stat().st_mode), 0o700)
+        for path in (store.path / "lock", store.path / "state.json", export):
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
+        self.assertEqual(store.inspect()["profile_status"], "ready")
+
+    def test_ingest_leaves_existing_store_and_lock_modes_unchanged(self):
+        self.store.path.chmod(0o755)
+        with self.assertRaisesRegex(Invalid, "private_store_permissions"):
+            self.store.ingest(self.data, self.texts)
+        self.assertEqual(stat.S_IMODE(self.store.path.stat().st_mode), 0o755)
+        self.store.path.chmod(0o700)
+        lock = self.store.path / "lock"
+        lock.chmod(0o644)
+        with self.assertRaisesRegex(Invalid, "private_file_permissions"):
+            self.store.ingest(self.data, self.texts)
+        self.assertEqual(stat.S_IMODE(lock.stat().st_mode), 0o644)
 
     def test_atomic_failure_preserves_state_and_profile(self):
         self.vote()
@@ -138,6 +170,15 @@ class TestLifecycle(unittest.TestCase):
         self.assertEqual(before, (self.store.path / "state.json").read_bytes())
         self.assertEqual(list(self.store.path.glob(".pending-*")), [])
 
+    def test_ingest_preserves_dangling_state_symlink(self):
+        store = Store(self.directory / "other")
+        store.path.mkdir(mode=0o700)
+        path = store.path / "state.json"
+        path.symlink_to(self.directory / "missing.json")
+        with self.assertRaisesRegex(Invalid, "private_file_permissions"):
+            store.ingest(self.data, self.texts)
+        self.assertTrue(path.is_symlink())
+
     def test_store_validation_migration_and_profile_tamper(self):
         state = self.state()
         state["version"] = 2
@@ -148,11 +189,17 @@ class TestLifecycle(unittest.TestCase):
         with self.assertRaisesRegex(Invalid, "snapshot"):
             validate_state(state)
         self.vote()
-        self.store.rebuild()
         state = self.state()
-        state["profile"]["provenance"]["dataset_sha256"] = "0" * 64
-        with self.assertRaisesRegex(Invalid, "stale_profile"):
+        state["feedback"][0]["display_order"] = ["brief", None]
+        with self.assertRaisesRegex(Invalid, "feedback_order"):
             validate_state(state)
+        self.store.rebuild()
+        for key in ("dataset_sha256", "candidates_sha256"):
+            with self.subTest(digest=key):
+                state = self.state()
+                state["profile"]["provenance"][key] = "0" * 64
+                with self.assertRaisesRegex(Invalid, "stale_profile"):
+                    validate_state(state)
 
     def test_export_is_exclusive_private_and_explicit(self):
         path = self.directory / "profile.json"
@@ -172,16 +219,33 @@ class TestLifecycle(unittest.TestCase):
         output = io.StringIO()
         with patch("sys.stdin.isatty", return_value=True), patch("sys.stdout", output), \
                 patch.object(output, "isatty", return_value=True), \
-                patch("builtins.input", side_effect=["invalid", "tie", "synthetic reason"]):
+                patch("builtins.input", side_effect=["invalid", "tie"]), \
+                patch("getpass.getpass", return_value="synthetic reason"):
             code = main(["compare", "--store", str(self.store.path), "--task", "unseen",
                          "--manifest", str(manifest_path), "--consent", "--limit", "1"])
         self.assertEqual(code, 0)
         self.assertIn("Synthetic writing", output.getvalue())
         self.assertEqual(self.store.inspect()["comparisons"], 1)
+        self.assertNotIn("synthetic reason", output.getvalue())
+        self.assertEqual(self.store.inspect(feedback=True)["feedback"][0]["reason"], "synthetic reason")
         with patch("sys.stdout", io.StringIO()):
             self.assertEqual(main(["rebuild", "--store", str(self.store.path)]), 0)
             self.assertEqual(main(["next", "--store", str(self.store.path), "--task", "unseen"]), 0)
             self.assertEqual(main(["forget", "--store", str(self.store.path), "--all", "--confirm"]), 0)
+
+    def test_cli_compare_aborts_when_echo_cannot_be_disabled(self):
+        manifest_path = self.directory / "texts.json"
+        manifest_path.write_text(json.dumps(self.texts))
+        output, errors = io.StringIO(), io.StringIO()
+        with patch("sys.stdin.isatty", return_value=True), patch("sys.stdout", output), \
+                patch.object(output, "isatty", return_value=True), patch("sys.stderr", errors), \
+                patch("builtins.input", side_effect=["a"]), \
+                patch("getpass.getpass", side_effect=getpass.GetPassWarning):
+            code = main(["compare", "--store", str(self.store.path), "--task", "unseen",
+                         "--manifest", str(manifest_path), "--consent", "--limit", "1"])
+        self.assertEqual(code, 2)
+        self.assertIn("hidden_reason_unavailable", errors.getvalue())
+        self.assertEqual(self.store.inspect()["comparisons"], 0)
 
     def test_cli_rejects_nonterminal_without_printing_text(self):
         output, errors = io.StringIO(), io.StringIO()

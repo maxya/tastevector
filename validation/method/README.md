@@ -67,7 +67,7 @@ The candidate set and adjudicated hard requirements must match across conditions
 
 If a participant declines the self-description, the bundle still includes generic and matched-feedback requests. It omits instruction-only requests. The report identifies that mode as `unavailable_missing_preference_instructions`, retains the common decisive held-out denominator and leaves its accuracy and coverage null. Record the missing comparator and limit comparisons to available modes.
 
-Create the request bundle with the training-only dataset. Use the same actual attempted count and frozen schedule as the corresponding report. The bundle contains private coordinator fields and must stay local.
+Create the request bundle with the training-only dataset. Generating requests or scoring model runs for a consented pilot requires the frozen schedule and actual attempted count. Retrospective replay remains available for numerical analysis. The bundle contains private coordinator fields and must stay local.
 
 ```sh
 python3 -m validation.method.benchmark requests --freeze "$work/frozen.json" \

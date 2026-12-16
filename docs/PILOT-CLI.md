@@ -6,7 +6,7 @@ The operator must keep consent, enrollment, retention decisions, source identity
 
 ## Freeze before collecting labels
 
-Prepare dataset v1 with zero votes, stable task IDs, frozen features and candidate snapshots. Give near-duplicate prompts and variants the same task group. Review semantic duplicate leakage manually. For extracted writing, supply the original manifest and its extractor ID. For precomputed numeric features, supply the actual versioned extractor ID or `provided-v1`.
+Prepare dataset v1 with zero votes, stable task IDs, frozen features and candidate snapshots. Give near-duplicate prompts and variants the same task group. Review semantic duplicate leakage manually. For extracted writing, supply the original manifest and its extractor ID. The reserved `writing-lexical-v1` extractor requires the `technical-writing-lexical-v1` rubric, its ordered features and a manifest digest in the frozen plan. For precomputed numeric features, supply the actual versioned extractor ID or `provided-v1`.
 
 Optionally create a private preference description file before labels are collected.
 

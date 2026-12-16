@@ -221,6 +221,13 @@ class TestHardening(unittest.TestCase):
             core.rank(profile, dict(data, features=list(reversed(data['features']))), 't')
         self.reject_data(dict(data, features=data['features'] + ['extra']), 'features')
 
+    def test_trained_profile_does_not_share_mutable_feature_names(self):
+        data = copy.deepcopy(self.data)
+        profile = core.train(data)
+        data['features'][0] = 'renamed'
+        self.assertEqual(profile['features'], self.data['features'])
+        self.assertEqual(profile['provenance']['dataset_sha256'], core.canonical_digest(self.data))
+
     def test_evaluation_group_limit_boundary(self):
         data = dict(self.data,
                     candidates=[{'id': f'{i}-{j}', 'task_id': f't{i}', 'features': [j]}

@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import patch
 
 from tastevector.cli import main
+from tastevector.extractor import EXTRACTOR_ID, extract_manifest
 from tastevector.core import Invalid, canonical_digest, load, train
 from tastevector.pilot import (BUDGETS, MAX_DOCUMENT, load_document, candidate_pairs, evaluate_pilot, freeze, metrics,
                                nearest_predictor, prompt_template, replay, validate_freeze)
@@ -47,6 +48,31 @@ class TestPilot(unittest.TestCase):
         bad_data["candidates"][0]["features"] = [0.1]
         with self.assertRaisesRegex(Invalid, "drift"):
             validate_freeze(self.frozen, bad_data)
+
+    def test_writing_extractor_requires_matching_rubric_and_frozen_manifest(self):
+        with self.assertRaisesRegex(Invalid, "pilot_extractor_mismatch"):
+            freeze(self.frozen["dataset"], extractor_id=EXTRACTOR_ID)
+        with self.assertRaisesRegex(Invalid, "pilot_extractor_mismatch"):
+            validate_freeze(dict(self.frozen, extractor_id=EXTRACTOR_ID), self.data)
+        source = {"version": 1, "extractor_id": EXTRACTOR_ID, "candidates": [
+            {"id": c["id"], "task_id": c["task_id"], "text": "Invented proposal."}
+            for c in self.data["candidates"]]}
+        data = extract_manifest(source)
+        frozen = freeze(data, extractor_id=EXTRACTOR_ID, source=source)
+        validate_freeze(frozen, data)
+        with self.assertRaisesRegex(Invalid, "pilot_provenance_digest"):
+            validate_freeze(dict(frozen, manifest_sha256=None), data)
+        with self.assertRaisesRegex(Invalid, "pilot_extractor_mismatch"):
+            validate_freeze(dict(frozen, extractor_id="provided-v1"), data)
+
+    def test_prompt_rejects_substituted_custom_extractor(self):
+        data = self.frozen["dataset"]
+        source = {"version": 1, "extractor_id": "provided-v1", "candidates": [
+            {"id": c["id"], "task_id": c["task_id"], "text": "Invented proposal."}
+            for c in data["candidates"]]}
+        frozen = freeze(data, source=source)
+        with self.assertRaisesRegex(Invalid, "pilot_extractor_mismatch"):
+            prompt_template(dict(frozen, extractor_id="other-v1"), data, source)
 
     def test_boundaries_and_explicit_consent(self):
         for seed in (True, -1, 2**32):

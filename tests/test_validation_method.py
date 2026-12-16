@@ -42,6 +42,8 @@ class ValidationMethodTests(unittest.TestCase):
 
     def test_family_review_and_cross_split_duplicate_text(self):
         self.assertEqual(method.audit(self.frozen, self.source, self.families)["cross_split_checks"], 18)
+        with self.assertRaisesRegex(Invalid, "validation_extractor_drift|pilot_extractor_mismatch"):
+            method.audit(dict(self.frozen, extractor_id="invented-extractor"), self.source, self.families)
         families = copy.deepcopy(self.families)
         families["tasks"][self.frozen["holdout_tasks"][0]]["family"] = families["tasks"][self.frozen["train_tasks"][0]]["family"]
         with self.assertRaisesRegex(Invalid, "validation_related_family"):
@@ -107,6 +109,8 @@ class ValidationMethodTests(unittest.TestCase):
         self.assertEqual(bundle, method.make_requests(self.frozen, data, self.source, self.families,
                                                      self.train_pairs, 5, "random"))
         generic, instructions, feedback = [method.render(bundle, row) for row in bundle["requests"]]
+        with self.assertRaisesRegex(Invalid, "validation_request_mode"):
+            method.render(bundle, dict(bundle["requests"][0], mode="unknown"))
         self.assertEqual(generic["options"], instructions["options"])
         self.assertEqual(generic["options"], feedback["options"])
         self.assertNotIn("preference_instructions", generic)
@@ -257,3 +261,36 @@ class ValidationMethodTests(unittest.TestCase):
             requests.chmod(0o644)
             with redirect_stderr(io.StringIO()):
                 self.assertEqual(method.main([*render_flags, "--out", str(base / "unreadable-prompt")]), 2)
+
+    def test_invalid_freeze_object_is_rejected_before_loading_other_inputs(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory).resolve() / "invalid.json"
+            write_exclusive(path, [])
+            with redirect_stderr(io.StringIO()) as errors:
+                self.assertEqual(method.main(["audit", "--freeze", str(path), "--manifest",
+                                              "unused", "--families", "unused"]), 2)
+            self.assertIn("pilot_freeze_keys", errors.getvalue())
+
+    def test_consented_counterfactual_replay_cannot_generate_model_requests(self):
+        with TemporaryDirectory() as directory:
+            base = Path(directory).resolve()
+            frozen = dict(self.frozen, evidence_kind="consented-pilot", consent_asserted=True)
+            data = dict(self.data, votes=self.labelled["votes"][:len(self.train_pairs)])
+            identity = dict(method.audit(frozen, self.source, self.families), schedule_sha256=None)
+            flags = []
+            for name, value in (("freeze", frozen), ("manifest", self.source), ("families", self.families),
+                                ("data", data), ("audit-record", identity)):
+                path = base / name
+                write_exclusive(path, value)
+                flags.extend(("--" + name, str(path)))
+            with redirect_stderr(io.StringIO()) as errors:
+                self.assertEqual(method.main(["requests", *flags, "--budget", "5",
+                                              "--out", str(base / "requests")]), 2)
+            self.assertIn("validation_schedule_required_for_pilot", errors.getvalue())
+            self.assertFalse((base / "requests").exists())
+            self.assertEqual(method.main(["report", *flags, "--out", str(base / "report")]), 0)
+            self.assertEqual(load(base / "report")["strategy"], "random")
+            with redirect_stderr(io.StringIO()) as errors:
+                self.assertEqual(method.main(["report", *flags, "--run", "requests", "observations",
+                                              "--out", str(base / "with-runs")]), 2)
+            self.assertIn("validation_schedule_required_for_pilot", errors.getvalue())

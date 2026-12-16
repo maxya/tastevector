@@ -13,7 +13,7 @@ import tempfile
 
 from .content import manifest, plain_text
 from .extractor import validate_source
-from .core import (Invalid, MAX_JSON, canonical_digest, ident, keys,
+from .core import (Invalid, MAX_JSON, candidate_digest, canonical_digest, ident, keys,
                    next_pair, rank, require, train, validate_data, validate_profile,
                    load, validate_portable_profile)
 
@@ -44,7 +44,12 @@ def is_checkout(path):
 
 def check_location(path):
     require(path.is_absolute(), "store_absolute_path_required")
-    require(path.resolve() == path, "store_symlink_or_relative_component")
+    try:
+        resolved = path.resolve()
+    except RuntimeError:
+        raise Invalid("store_symlink_or_relative_component") from None
+    require(resolved == path and not any(p.is_symlink() for p in (path, *path.parents)),
+            "store_symlink_or_relative_component")
     for ancestor in (path, *path.parents):
         require(not is_checkout(ancestor), "store_outside_repository_required")
     roots = [Path(__file__).resolve().parents[1], Path.cwd()]
@@ -89,6 +94,8 @@ def validate_state(state):
                 record["snapshot_b"] == state["snapshots"][vote["b"]]["snapshot_id"],
                 "feedback_snapshot_mismatch")
         require(type(record["display_order"]) is list and
+                len(record["display_order"]) == 2 and
+                all(ident(candidate_id) for candidate_id in record["display_order"]) and
                 sorted(record["display_order"]) == sorted((vote["a"], vote["b"])),
                 "feedback_order")
         require(record["source"] == "owner-terminal" and record["consent"] is True,
@@ -107,7 +114,9 @@ def validate_state(state):
         validate_profile(state["profile"], state["dataset"])
         require(state["profile"]["version"] == 2 and
                 state["profile"]["provenance"]["dataset_sha256"] ==
-                canonical_digest(state["dataset"]), "stale_profile")
+                canonical_digest(state["dataset"]) and
+                state["profile"]["provenance"]["candidates_sha256"] ==
+                candidate_digest(state["dataset"]), "stale_profile")
     return state
 
 
@@ -121,13 +130,27 @@ class Store:
     @contextmanager
     def locked(self, create=False):
         if create:
-            self.path.mkdir(mode=0o700, parents=False, exist_ok=True)
+            try:
+                self.path.mkdir(mode=0o700)
+            except FileExistsError:
+                pass
+            else:
+                self.path.chmod(0o700, follow_symlinks=False)
         metadata = self.path.lstat()
         require(stat.S_ISDIR(metadata.st_mode) and metadata.st_uid == os.getuid() and
                 stat.S_IMODE(metadata.st_mode) == 0o700, "private_store_permissions")
         lock_path = self.path / "lock"
-        fd = os.open(lock_path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+        flags = os.O_RDWR | os.O_NOFOLLOW
         try:
+            fd = os.open(lock_path, flags | os.O_CREAT | os.O_EXCL, 0o600)
+        except FileExistsError:
+            fd = os.open(lock_path, flags)
+            created = False
+        else:
+            created = True
+        try:
+            if created:
+                os.fchmod(fd, 0o600)
             private_file(lock_path)
             fcntl.flock(fd, fcntl.LOCK_EX)
             for pending in self.path.glob(".pending-*"):
@@ -158,6 +181,7 @@ class Store:
         fd, temporary = tempfile.mkstemp(prefix=".pending-" + state["generation"] + "-", dir=self.path)
         try:
             with os.fdopen(fd, "wb") as stream:
+                os.fchmod(stream.fileno(), 0o600)
                 stream.write(raw)
                 stream.flush()
                 os.fsync(stream.fileno())
@@ -177,7 +201,8 @@ class Store:
         texts = manifest(text_manifest, data) if text_manifest is not None else {}
         extractor = text_manifest["extractor_id"] if text_manifest is not None else "provided-v1"
         with self.locked(create=True):
-            if (self.path / "state.json").exists():
+            state_path = self.path / "state.json"
+            if state_path.exists() or state_path.is_symlink():
                 state = self.read()
                 require(all(state["dataset"][key] == data[key]
                             for key in ("scope", "rubric_id", "features")), "store_scope_mismatch")
@@ -311,8 +336,6 @@ class Store:
             state = self.read()
             if a is None:
                 removed = len(state["feedback"])
-                state["dataset"]["votes"] = []
-                state["feedback"] = []
                 # Drop text hashes and snapshots with all candidate features by deleting state.
                 (self.path / "state.json").unlink()
                 directory = os.open(self.path, os.O_RDONLY)
@@ -371,6 +394,7 @@ def write_exclusive(path, value, max_bytes=None):
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
     try:
         with os.fdopen(fd, "wb") as stream:
+            os.fchmod(stream.fileno(), 0o600)
             stream.write(raw)
             stream.flush()
             os.fsync(stream.fileno())

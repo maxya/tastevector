@@ -8,7 +8,7 @@ import random
 from .content import plain_text
 from .core import (DIGEST, MAX_JSON, Invalid, bad_constant, pairs, canonical_digest, dot, ident, keys, num, require,
                    status, train, validate_data)
-from .extractor import validate_source
+from .extractor import EXTRACTOR_ID, RUBRIC_ID, validate_source
 
 BUDGETS = (5, 10, 20, 30)
 STRATEGIES = ("low-margin", "random")
@@ -62,6 +62,8 @@ def freeze(data, seed=0, holdout_tasks=3, extractor_id="provided-v1", source=Non
     require(ident(extractor_id) and ident(participant_id), "pilot_identity")
     require(evidence_kind in ("synthetic", "consented-pilot"), "pilot_evidence_kind")
     validate_source(data, source, require_source=True)
+    require((extractor_id == EXTRACTOR_ID) == (data["rubric_id"] == RUBRIC_ID),
+            "pilot_extractor_mismatch")
     if source is not None:
         require(source["extractor_id"] == extractor_id, "pilot_extractor_mismatch")
     require(type(consent) is bool and (evidence_kind == "synthetic" or consent),
@@ -96,6 +98,10 @@ def validate_freeze(frozen, data):
     require(frozen["evidence_kind"] in ("synthetic", "consented-pilot"), "pilot_evidence_kind")
     require(frozen["manifest_sha256"] is None or digest_string(frozen["manifest_sha256"]),
             "pilot_provenance_digest")
+    validate_source(frozen["dataset"])
+    writing = frozen["dataset"]["rubric_id"] == RUBRIC_ID
+    require((frozen["extractor_id"] == EXTRACTOR_ID) == writing, "pilot_extractor_mismatch")
+    require(not writing or frozen["manifest_sha256"] is not None, "pilot_provenance_digest")
     require(type(frozen["consent_asserted"]) is bool and
             (frozen["evidence_kind"] == "synthetic" or frozen["consent_asserted"]),
             "pilot_consent_assertion_required")
@@ -268,6 +274,7 @@ def build_prompt_template(frozen, curves, source=None):
     if source is not None:
         require(frozen["manifest_sha256"] == canonical_digest(source), "pilot_source_snapshot_mismatch")
         validate_source(frozen["dataset"], source)
+        require(source["extractor_id"] == frozen["extractor_id"], "pilot_extractor_mismatch")
     proposal_texts = copy.deepcopy(source["candidates"]) if source is not None else None
     conditions = []
     for strategy in STRATEGIES:
