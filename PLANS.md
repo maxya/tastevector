@@ -46,3 +46,14 @@ First user workflow is a local shortlist of generated proposals. CLI takes candi
 
 ## Launch hypothesis
 30-second demo: show two people making different choices among same good outputs, train two profiles, then rank an unseen task differently; both can abstain. No external service. Publish documented synthetic demonstration and consented pilot aggregate metrics, emphasize not a mind-reader. Initial targets 10 repeat users and 100 GitHub stars; no forecast. Track teach-to-use conversion, repeated rankings, feedback burden, outside integrations and actual user time savings. Don't build marketplace or SaaS before usefulness.
+
+## Architectural improvements roadmap (2026-11-29 audit)
+
+Pending the owner's first private session (`validation/reassessment/OWNER.md`) and explicit approval to evolve beyond the `writing-lexical-v1` baseline, sequence the representation and learner upgrades in order:
+
+| Package | Scope | Acceptance gate |
+|---|---|---|
+| R1 Newton/IRLS + Laplace abstention | Replace 500-step GD in `tastevector/core.py` with damped Newton-Raphson; expose Hessian `H⁻¹` for directional uncertainty `σ(d)` abstention and `next_pair` acquisition | Matches/improves convex optimum to `1e-10`; improves selective accuracy/coverage on frozen holdouts without false box-edge abstentions |
+| R2 Context-conditioned Profile v3 | Add optional task `context_tags` and hierarchical `w_global + w_context` weights (keeping v1/v2 backward compatibility) | Resolves opposite-winner contextual tasks in `validation/reassessment/FAILURES.md` with strict schema/provenance tests |
+| R3 Pluggable `RubricExtractor` registry | Decouple `extract_manifest`/`validate_source` from hardcoded `WritingExtractor`; add opt-in loopback `writing-rubric-local-v1` scorer with content-hash caching | Offline deterministic replay tests pass; zero external network egress by default |
+| R4 Explicit-rule hybrid benchmark | Compare `explicit rules` vs `learned weights` vs `rules + learned weights` on unseen tasks and human-labeled comparisons | Measured accuracy and rework-time lift over rules-only baseline before any production/MCP release |

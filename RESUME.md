@@ -69,4 +69,8 @@ On the 30-attempt numeric stress fixture, TasteVector got 18 of 22 directions ri
 4. On an actual Mac with the build prerequisites already present, run `./validation/release/verify_macos.py` and retain the platform report. Obtain hosted matrix evidence through a separately authorized run. Record name clearance and verify inclusion of the owner-approved [MIT License](LICENSE) in release artifacts. Publication remains on hold.
 5. Apply the existing [goals](GOALS.md) and document a release, pivot or hold decision. The 40-attempt row is exploratory. End-to-end generation using conventional personalized prompting is a separate experiment from reordering a fixed shortlist. Keep P6 and adapters deferred pending pilot evidence.
 
+## Architectural audit update (2026-11-29)
+
+Verified locally on Linux: `make test` (**109/109 tests pass**, `7.39s`) and `make demo` pass cleanly. Added post-reassessment architectural roadmap packages **R1–R4** (`R1` damped Newton-Raphson + Laplace uncertainty abstention, `R2` context-conditioned Profile v3, `R3` pluggable `RubricExtractor` registry + loopback local rubric scorer, `R4` explicit-rule hybrid benchmark) to [PLANS.md](PLANS.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and `ADR-010`–`ADR-012` in [docs/DECISIONS.md](docs/DECISIONS.md). All remain gated on the owner's first private session (`validation/reassessment/OWNER.md`) and explicit approval.
+
 See the [roadmap](PLANS.md), [decision log](docs/DECISIONS.md) and [verification log](harness/build-log.md) for continuity.

@@ -45,3 +45,22 @@ Training writes a version 2 profile with scope, rubric ID, ordered feature names
 ![Architecture](diagrams/architecture.svg)
 
 Graphviz source: `diagrams/architecture.dot`; the Mermaid source above is also editable.
+
+## Architectural suggestions and v3 evolution (2026-11-29 audit)
+
+The local lifecycle, strict schema/provenance checks, and scientific honesty of the reassessment (`validation/reassessment/`) are strong. That reassessment also exposed two structural limits in the v1/v2 design: (1) four surface lexical features cannot capture substantive or context-dependent writing preferences, and (2) fixed-step gradient descent with an axis-aligned training bounding box produces brittle abstentions. Four targeted architectural upgrades address these root causes while keeping the runtime offline and stdlib-only:
+
+1. **Context-conditioned utility model (Profile v3):**
+   - Support optional discrete `context_tags` per task (e.g. `audience:exec`, `kind:runbook`) with hierarchical regularized weights `w_total = w_global + w_context` (shrinking context offsets toward `w_global` via L2) or explicit context × feature interactions.
+   - Directly solves the opposite-winner failure mode identified in `validation/reassessment/FAILURES.md` without losing convexity or interpretability.
+2. **Pluggable `RubricExtractor` registry + hybrid explicit-rule baseline:**
+   - `RubricExtractor` is already defined as a `Protocol` in `tastevector/extractor.py`, but `extract_manifest()` and `validate_source()` hardcode `WritingExtractor`. Wire a versioned registry supporting:
+     - `writing-lexical-v1` (current deterministic zero-dependency baseline)
+     - `writing-rubric-local-v1` (opt-in local LLM rubric scorer via loopback Ollama/llama.cpp scoring 5–8 substantive dimensions — e.g. directness, requirement coverage, actionability, risk framing — at temperature 0 with content-hash caching)
+   - Add an explicit-rule hybrid mode (`rules-only` vs `rules + learned weights`) in `evaluate` so TasteVector proves measurable lift over directly stated user rules.
+3. **Exact Newton-Raphson / IRLS solver + Laplace uncertainty abstention:**
+   - For `d <= 16` features, damped Newton-Raphson converges to machine precision in ~10 iterations in pure Python stdlib (replacing fixed 500-step GD) and yields the exact regularized Hessian `H`.
+   - Replace the brittle axis-aligned `outside_training_range` box + raw `0.15` margin with directional uncertainty `σ(d) = sqrt(dᵀ H⁻¹ d)` for `d = x_i - x_j`, abstaining when `|w·d| - z·σ(d) <= 0`. This avoids false abstentions on harmless 1D extrapolations while catching genuinely unsupported directions inside the box.
+4. **Uncertainty-aware active learning (`next_pair`) and optional decoupled export:**
+   - Upgrade `next_pair` from minimum-margin-only to information-gain / BALD-style selection (high directional variance `σ(d)` + small margin `|w·d|`) with a per-session prompt cap to reduce labeling burden.
+   - Keep TasteVector independent of sibling tools, with an optional user-approved summary export (e.g. concise human-readable style rules, never raw vote history) for downstream tools such as `memplane`.
