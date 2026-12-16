@@ -7,7 +7,7 @@ TasteVector targets Python 3.11+ on Linux and macOS and has no runtime dependenc
 Create a virtual environment from the reviewed checkout or an extracted source archive. Provision the build prerequisites in that environment, then install locally.
 
     python3 -m venv .venv
-    .venv/bin/python -m pip install "setuptools>=77.0.3" wheel
+    .venv/bin/python -m pip install "setuptools>=84.1.0" wheel
     .venv/bin/python -m pip install --no-index --no-build-isolation --no-deps .
     .venv/bin/tastevector --help
 
@@ -19,13 +19,13 @@ The source archive includes the tests, synthetic examples, schemas, documentatio
 
 ## Audited packaging check
 
-The local checker needs already installed build, setuptools 77.0.3 or newer, and wheel packages. It uses uv when available, with an isolated temporary cache, or pip from the created virtual environments. The verification itself runs with package-index access disabled.
+The local checker needs already installed build, setuptools 84.1.0 or newer, and wheel packages. It uses uv when available, with an isolated temporary cache, or pip from the created virtual environments. The verification itself runs with package-index access disabled.
 
     make package-check
 
 The checker reads only the explicit files listed in MANIFEST.in and stages them in a temporary directory. It checks local Markdown links against the source selection, including the reassessment guides and synthetic reproduction files. It rejects symlinks in every source path component and exercises an invented parent-symlink rejection. It injects additional invented unlisted package and fixture files into an intermediate source copy, then confirms those files cannot enter the selected build. It builds raw source archives and wheels twice with SOURCE_DATE_EPOCH fixed to 946684800. After auditing both raw source archives against the selected files, it writes each audited tree into a source archive with fixed tar and gzip metadata. It compares both normalized source archives, rebuilds a wheel from the extracted normalized archive, and compares wheel bytes. It runs the complete tests and demo from that extracted release archive.
 
-A second stage installs the wheel into a fresh isolated virtual environment and installs the extracted source into another fresh environment with preinstalled system build tools available. Both installed CLIs run outside the checkout. The installed acceptance script verifies opposing synthetic preferences, imported-profile compatibility, contribution arithmetic, abstention, extraction, store ingestion/rebuild/deletion, malformed overwrite rejection and private profile permissions. The source installation environment exposes system packages solely to provide its offline build backend. The wheel installation environment has no system packages.
+A second stage installs the wheel into a fresh isolated virtual environment and installs the extracted source into another fresh environment with temporary access to the invoking Python’s preinstalled build tools. Both installed CLIs run outside the checkout. The installed acceptance script verifies opposing synthetic preferences, imported-profile compatibility, contribution arithmetic, abstention, extraction, store ingestion/rebuild/deletion, malformed overwrite rejection and private profile permissions. The build-tool paths are removed before the source-installed smoke test. Neither smoke test exposes system site-packages.
 
 To retain the exact validated wheel and source archive locally, use a fresh destination directory with an existing parent. Copying occurs after all checks pass.
 

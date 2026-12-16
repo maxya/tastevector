@@ -3,6 +3,7 @@ import argparse
 from email.parser import BytesParser
 import gzip
 import hashlib
+from importlib.metadata import version
 import json
 import os
 import re
@@ -10,6 +11,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import sysconfig
 import tarfile
 import tempfile
 import venv
@@ -189,16 +191,42 @@ def install_and_check(work, source, wheel, environment):
     uv = shutil.which("uv")
     for kind, artifact in (("wheel", wheel), ("source", source)):
         directory = work / f"venv-{kind}"
-        # Source builds need the already provisioned setuptools build backend.
-        venv.EnvBuilder(with_pip=uv is None, system_site_packages=kind == "source").create(directory)
+        # Keep both installs isolated from the base Python. The source build
+        # temporarily sees only the invoking interpreter's own build-tool
+        # directories: an outer developer venv may differ from its base.
+        source_install = kind == "source"
+        venv.EnvBuilder(with_pip=uv is None and not source_install).create(directory)
         python = directory / "bin" / "python"
-        if uv:
-            command = [uv, "--offline", "pip", "install", "--python", python,
-                       "--no-index", "--no-deps", "--no-build-isolation", artifact]
-        else:
-            command = [python, "-m", "pip", "install", "--no-index", "--no-deps",
-                       "--no-build-isolation", artifact]
-        run(command, work, environment)
+        build_paths_file = None
+        if source_install:
+            child_site = Path(subprocess.check_output(
+                [python, "-c", "import sysconfig; print(sysconfig.get_path('purelib'))"],
+                cwd=work, env=environment, text=True).strip()).resolve()
+            require(child_site.is_relative_to(directory), "Source venv site-packages escaped")
+            build_paths = sorted({str(Path(sysconfig.get_path(key)).resolve())
+                                  for key in ("purelib", "platlib")})
+            require(all("\n" not in path and "\r" not in path for path in build_paths),
+                    "Invalid build-tool path")
+            build_paths_file = child_site / "_tastevector_build_tools.pth"
+            build_paths_file.write_text("".join(path + "\n" for path in build_paths),
+                                        encoding="utf-8")
+        try:
+            if source_install:
+                run([python, "-c",
+                     "import setuptools, sys; "
+                     "sys.exit(0 if setuptools.__version__ == sys.argv[1] "
+                     "else 'Source venv did not import the audited setuptools version')",
+                     version("setuptools")], work, environment)
+            if uv:
+                command = [uv, "--offline", "pip", "install", "--python", python,
+                           "--no-index", "--no-deps", "--no-build-isolation", artifact]
+            else:
+                command = [python, "-m", "pip", "install", "--no-index", "--no-deps",
+                           "--no-build-isolation", artifact]
+            run(command, work, environment)
+        finally:
+            if build_paths_file is not None:
+                build_paths_file.unlink()
         run([python, source / "scripts" / "installed_smoke.py", "--fixtures",
              source / "examples", "--environment", directory], work, environment)
 
@@ -299,7 +327,7 @@ def main():
             "repeated_raw_sdist_bytes_identical": raw_sdists[0].read_bytes() == raw_sdists[1].read_bytes(),
             "repeated_sdist_bytes_identical": True,
             "sdist_sha256": sha256(sdists[0]),
-            "source_install_build_tools": "preinstalled system packages",
+            "source_install_build_tools": "invoking Python build tools, removed before smoke tests",
             "runtime_dependencies": 0,
         }, indent=2))
 
